@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WealthUp — Dashboard Mockup</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(212,175,55,0.25); border-radius: 2px; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+  background: #070b17;
+  color: #f1f5f9;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Starfield ─────────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse at 15% 45%, rgba(16,185,129,.07) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 15%, rgba(212,175,55,.07) 0%, transparent 45%),
+    radial-gradient(ellipse at 60% 85%, rgba(59,130,246,.05) 0%, transparent 45%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='600'%3E%3Ccircle cx='50' cy='60' r='1' fill='rgba(255,255,255,.5)'/%3E%3Ccircle cx='180' cy='120' r='.7' fill='rgba(255,255,255,.4)'/%3E%3Ccircle cx='310' cy='40' r='1.2' fill='rgba(255,255,255,.3)'/%3E%3Ccircle cx='420' cy='180' r='.8' fill='rgba(255,255,255,.5)'/%3E%3Ccircle cx='560' cy='80' r='1' fill='rgba(255,255,255,.4)'/%3E%3Ccircle cx='700' cy='150' r='.6' fill='rgba(255,255,255,.6)'/%3E%3Ccircle cx='130' cy='280' r='.9' fill='rgba(255,255,255,.3)'/%3E%3Ccircle cx='250' cy='350' r='1.1' fill='rgba(255,255,255,.4)'/%3E%3Ccircle cx='480' cy='320' r='.7' fill='rgba(255,255,255,.5)'/%3E%3Ccircle cx='620' cy='260' r='1' fill='rgba(255,255,255,.3)'/%3E%3Ccircle cx='760' cy='390' r='.8' fill='rgba(255,255,255,.4)'/%3E%3Ccircle cx='90' cy='450' r='1.2' fill='rgba(255,255,255,.3)'/%3E%3Ccircle cx='340' cy='500' r='.6' fill='rgba(255,255,255,.5)'/%3E%3Ccircle cx='530' cy='480' r='.9' fill='rgba(255,255,255,.4)'/%3E%3Ccircle cx='680' cy='520' r='1' fill='rgba(255,255,255,.3)'/%3E%3Ccircle cx='200' cy='560' r='.7' fill='rgba(255,255,255,.5)'/%3E%3Ccircle cx='400' cy='580' r='1.1' fill='rgba(255,255,255,.4)'/%3E%3Ccircle cx='750' cy='50' r='.8' fill='rgba(255,255,255,.6)'/%3E%3C/svg%3E")
+    center/cover,
+    #070b17;
+}
+
+/* ── Layout ────────────────────────────────────── */
+.app { position: relative; z-index: 1; display: flex; min-height: 100vh; }
+
+/* ── Sidebar ───────────────────────────────────── */
+.sidebar {
+  width: 192px; min-height: 100vh; flex-shrink: 0;
+  background: rgba(7,11,23,.85);
+  border-right: 1px solid rgba(255,255,255,.07);
+  backdrop-filter: blur(20px);
+  display: flex; flex-direction: column;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+
+.logo {
+  padding: 20px 18px 18px;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.logo-icon {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, #D4AF37, #8B6914);
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; box-shadow: 0 4px 12px rgba(212,175,55,.3);
+}
+.logo-text {
+  font-size: 16px; font-weight: 800;
+  background: linear-gradient(135deg, #FFD700, #D4AF37);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+.user-section {
+  padding: 14px 18px;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: linear-gradient(135deg, #1a3a2a, #0f2018);
+  border: 2px solid rgba(212,175,55,.5);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; flex-shrink: 0;
+  box-shadow: 0 0 0 4px rgba(212,175,55,.08);
+}
+.user-name { font-size: 13px; font-weight: 600; }
+.user-tier {
+  font-size: 10px; color: #D4AF37;
+  display: flex; align-items: center; gap: 3px;
+}
+.tier-dot { width: 6px; height: 6px; background: #D4AF37; border-radius: 50%; }
+
+.nav-group { padding: 14px 10px 6px; }
+.nav-group-label {
+  font-size: 9px; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: rgba(255,255,255,.25);
+  padding: 0 8px; margin-bottom: 6px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 10px; border-radius: 8px;
+  font-size: 12.5px; color: rgba(255,255,255,.55);
+  cursor: pointer; margin-bottom: 1px; transition: all .15s;
+}
+.nav-item:hover { color: rgba(255,255,255,.85); background: rgba(255,255,255,.05); }
+.nav-item.active { color: #D4AF37; background: rgba(212,175,55,.1); font-weight: 600; }
+.nav-item .ni { font-size: 14px; opacity: .8; }
+.nav-item.active .ni { opacity: 1; }
+
+/* ── Main ──────────────────────────────────────── */
+.main { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+
+/* ── Header ────────────────────────────────────── */
+.header {
+  padding: 16px 22px 14px;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  background: rgba(7,11,23,.6); backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  position: sticky; top: 0; z-index: 50;
+}
+.greeting-name { font-size: 22px; font-weight: 800; margin-bottom: 3px; }
+.greeting-sub { font-size: 12px; color: rgba(255,255,255,.45); }
+.greeting-sub strong { color: #10b981; font-weight: 600; }
+.header-right { display: flex; align-items: center; gap: 10px; }
+
+.streak-pill {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(212,175,55,.1); border: 1px solid rgba(212,175,55,.3);
+  border-radius: 20px; padding: 6px 14px;
+  font-size: 12.5px; font-weight: 600; color: #D4AF37; cursor: pointer;
+}
+.btn-add {
+  display: flex; align-items: center; gap: 6px;
+  background: linear-gradient(135deg, #10b981, #059669);
+  border: none; border-radius: 20px; padding: 8px 16px;
+  font-size: 12.5px; font-weight: 700; color: white; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(16,185,129,.25);
+}
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 14px; position: relative;
+}
+.bdot {
+  position: absolute; top: -2px; right: -2px;
+  width: 8px; height: 8px; background: #ef4444;
+  border-radius: 50%; border: 2px solid #070b17;
+}
+
+/* ── Content Grid ──────────────────────────────── */
+.content {
+  padding: 18px 22px;
+  display: grid;
+  grid-template-columns: 268px 1fr 272px;
+  gap: 14px;
+  align-items: start;
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* ── Card base ─────────────────────────────────── */
+.card {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 14px;
+  padding: 16px;
+  backdrop-filter: blur(10px);
+}
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.card-title {
+  font-size: 10.5px; font-weight: 700; letter-spacing: .09em;
+  text-transform: uppercase; color: rgba(255,255,255,.35);
+}
+.card-action { font-size: 11px; color: rgba(255,255,255,.35); cursor: pointer; }
+
+/* ── Hex Score Card ────────────────────────────── */
+.hex-score-card {
+  background: rgba(8,12,24,.75);
+  border: 1px solid rgba(212,175,55,.2);
+  border-radius: 14px; padding: 16px 14px 14px;
+  position: relative; overflow: hidden; text-align: center;
+}
+.hex-score-card::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 25%, rgba(212,175,55,.1) 0%, transparent 60%),
+    radial-gradient(ellipse at 50% 80%, rgba(59,130,246,.08) 0%, transparent 55%);
+  pointer-events: none;
+}
+.hex-card-title {
+  font-size: 9.5px; font-weight: 700; letter-spacing: .14em;
+  text-transform: uppercase; color: rgba(255,255,255,.28); margin-bottom: 6px;
+}
+.level-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+  border-radius: 20px; padding: 7px 14px;
+  font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,.65);
+  margin-top: 10px; cursor: pointer; white-space: nowrap;
+}
+.level-pill-xp { color: #D4AF37; font-weight: 700; }
+
+/* ── Income Breakdown Card (replaces cf-card) ──── */
+.income-breakdown-card {
+  background: rgba(8,12,24,.7);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 14px; padding: 16px;
+}
+.ib-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.ib-title { font-size: 14px; font-weight: 700; color: rgba(255,255,255,.85); }
+.ib-pill {
+  display: flex; align-items: center; gap: 5px;
+  background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.25);
+  border-radius: 20px; padding: 4px 10px;
+  font-size: 10.5px; font-weight: 600; color: #10b981; cursor: pointer;
+}
+.ib-row { padding: 5px 0 0; }
+.ib-row-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.ib-name { font-size: 13px; color: rgba(255,255,255,.65); font-weight: 500; }
+.ib-amt { font-size: 15px; font-weight: 700; }
+.ib-bar-track { width: 100%; height: 3px; background: rgba(255,255,255,.06); border-radius: 2px; margin-bottom: 9px; overflow: hidden; }
+.ib-bar-fill { height: 100%; border-radius: 2px; transition: width .6s ease; }
+.ib-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 11px; border-top: 1px solid rgba(255,255,255,.05);
+  font-size: 10.5px; color: rgba(255,255,255,.3);
+}
+.ib-streams { display: flex; align-items: center; gap: 5px; }
+.ib-stream-tag {
+  padding: 2px 8px; border-radius: 20px;
+  font-size: 10px; font-weight: 700;
+}
+
+/* ── Net Worth ─────────────────────────────────── */
+.nw-card {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 14px; padding: 16px;
+}
+.nw-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 4px; }
+.nw-val { font-size: 30px; font-weight: 900; letter-spacing: -.5px; }
+.nw-change { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #10b981; font-weight: 600; margin-bottom: 14px; }
+
+.time-tabs { display: flex; gap: 3px; background: rgba(255,255,255,.05); border-radius: 8px; padding: 3px; }
+.ttab { padding: 4px 11px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; color: rgba(255,255,255,.35); }
+.ttab.active { background: rgba(212,175,55,.18); color: #D4AF37; }
+
+/* ── KPI Row ───────────────────────────────────── */
+.kpi-row { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; margin-top: 14px; }
+.kpi {
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+  border-radius: 12px; padding: 13px 12px;
+}
+.kpi-lbl { font-size: 9.5px; color: rgba(255,255,255,.35); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+.kpi-val { font-size: 17px; font-weight: 800; }
+.kpi-delta { font-size: 10px; margin-top: 4px; font-weight: 600; }
+
+/* ── Income Pillars ────────────────────────────── */
+.pillars-card { margin-top: 14px; }
+.pillar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+.pillar-name { font-size: 11.5px; color: rgba(255,255,255,.55); width: 110px; flex-shrink: 0; }
+.pillar-track { flex: 1; background: rgba(255,255,255,.07); height: 6px; border-radius: 3px; overflow: hidden; }
+.pillar-fill { height: 100%; border-radius: 3px; }
+.pillar-amt { font-size: 12px; font-weight: 600; width: 55px; text-align: right; flex-shrink: 0; }
+
+/* ── Spending Donut ────────────────────────────── */
+.spending-section { margin-top: 14px; }
+.spending-inner { display: flex; align-items: center; gap: 18px; }
+.legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; font-size: 12px; }
+.ldot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.lpct { color: rgba(255,255,255,.35); font-size: 11px; margin-left: auto; padding-left: 10px; }
+
+/* ── Challenge Card ────────────────────────────── */
+.challenge-card {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(212,175,55,.22);
+  border-radius: 14px; padding: 16px;
+  position: relative; overflow: hidden;
+}
+.challenge-card::before {
+  content: ''; position: absolute; top: 0; right: 0;
+  width: 130px; height: 130px;
+  background: radial-gradient(circle at top right, rgba(212,175,55,.13) 0%, transparent 70%);
+  pointer-events: none;
+}
+.challenge-eyebrow {
+  font-size: 9.5px; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: #D4AF37;
+  display: flex; align-items: center; gap: 6px; margin-bottom: 10px;
+}
+.challenge-title { font-size: 16px; font-weight: 800; line-height: 1.3; margin-bottom: 8px; }
+.challenge-desc { font-size: 11.5px; color: rgba(255,255,255,.45); line-height: 1.55; margin-bottom: 14px; }
+.xp-coin {
+  position: absolute; top: 16px; right: 16px;
+  width: 52px; height: 52px; border-radius: 50%;
+  background: linear-gradient(145deg, #FFD700, #B8860B);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 900; color: #1a0f00;
+  box-shadow: 0 4px 18px rgba(212,175,55,.45), inset 0 1px 0 rgba(255,255,255,.3);
+}
+.progress-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+.progress-label { font-size: 11px; color: rgba(255,255,255,.35); }
+.progress-pct { font-size: 11px; font-weight: 700; color: #D4AF37; }
+.prog-track { background: rgba(255,255,255,.07); height: 6px; border-radius: 3px; overflow: hidden; margin-bottom: 16px; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, #D4AF37, #FFD700); border-radius: 3px; width: 19%; }
+
+.this-month {
+  display: flex; gap: 14px;
+  padding-top: 14px; border-top: 1px solid rgba(255,255,255,.06);
+}
+.tm-stat { flex: 1; }
+.tm-lbl { font-size: 9.5px; color: rgba(255,255,255,.3); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 3px; }
+.tm-val { font-size: 20px; font-weight: 800; }
+
+/* ── AI Insights ───────────────────────────────── */
+.ai-card {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(59,130,246,.2);
+  border-radius: 14px; padding: 16px;
+  position: relative; overflow: hidden;
+  margin-top: 14px;
+}
+.ai-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 85% 15%, rgba(59,130,246,.07) 0%, transparent 65%);
+  pointer-events: none;
+}
+.ai-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.ai-title { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.ai-live { width: 7px; height: 7px; background: #3b82f6; border-radius: 50%; animation: blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
+.ai-insight { font-size: 12.5px; color: rgba(255,255,255,.65); line-height: 1.6; margin-bottom: 14px; }
+.ai-insight .hi { color: #10b981; font-weight: 700; }
+.rec-label { font-size: 9.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.25); margin-bottom: 9px; }
+.rec-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 11px; background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.07); border-radius: 9px;
+  margin-bottom: 7px; font-size: 12.5px; cursor: pointer; transition: background .15s;
+}
+.rec-item:hover { background: rgba(255,255,255,.07); }
+.rec-check {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: rgba(16,185,129,.12); border: 1.5px solid rgba(16,185,129,.35);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  font-size: 9px; color: #10b981;
+}
+
+/* ── Heatmap ───────────────────────────────────── */
+.heatmap-card { margin-top: 14px; }
+.heatmap-grid {
+  display: grid; grid-template-columns: repeat(13, 1fr);
+  gap: 3px; margin-top: 10px;
+}
+.hcell { aspect-ratio:1; border-radius: 2px; }
+.h0 { background: rgba(255,255,255,.05); }
+.h1 { background: rgba(16,185,129,.2); }
+.h2 { background: rgba(16,185,129,.4); }
+.h3 { background: rgba(16,185,129,.6); }
+.h4 { background: rgba(16,185,129,.85); }
+.heatmap-months { display: flex; justify-content: space-between; margin-top: 6px; font-size: 9px; color: rgba(255,255,255,.25); }
+
+/* ── Transactions ──────────────────────────────── */
+.txn-list { margin-top: 4px; }
+.txn {
+  display: flex; align-items: center; gap: 11px;
+  padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.05);
+}
+.txn:last-child { border-bottom: none; }
+.txn-icon {
+  width: 34px; height: 34px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; flex-shrink: 0;
+}
+.txn-info { flex: 1; }
+.txn-name { font-size: 12.5px; font-weight: 600; }
+.txn-date { font-size: 10px; color: rgba(255,255,255,.3); margin-top: 1px; }
+.txn-right { text-align: right; }
+.txn-amt { font-size: 13.5px; font-weight: 700; }
+.status-pill {
+  font-size: 9px; font-weight: 700; padding: 2px 7px;
+  border-radius: 20px; letter-spacing: .04em; margin-top: 2px; display: inline-block;
+}
+.s-ok { background: rgba(16,185,129,.15); color: #10b981; }
+.s-pend { background: rgba(212,175,55,.15); color: #D4AF37; }
+
+/* ── Wealth Journey ────────────────────────────── */
+.journey-card { margin-top: 14px; }
+.journey-milestones { display: flex; gap: 10px; margin-top: 12px; }
+.milestone {
+  flex: 1; background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 10px; padding: 10px; text-align: center;
+}
+.ms-label { font-size: 9.5px; color: rgba(255,255,255,.3); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .05em; }
+.ms-val { font-size: 14px; font-weight: 700; }
+.ms-time { font-size: 9.5px; color: rgba(255,255,255,.35); margin-top: 2px; }
+
+/* ── Color utilities ───────────────────────────── */
+.green { color: #10b981; }
+.red { color: #ef4444; }
+.gold { color: #D4AF37; }
+.blue { color: #3b82f6; }
+.purple { color: #8b5cf6; }
+.teal { color: #14b8a6; }
+
+.section-gap { display: flex; flex-direction: column; gap: 14px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ══════════════════════════ SIDEBAR ══════════════════════════ -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">💰</div>
+      <span class="logo-text">WealthUp</span>
+    </div>
+
+    <div class="user-section">
+      <div class="avatar">W</div>
+      <div>
+        <div class="user-name">Walker</div>
+        <div class="user-tier"><span class="tier-dot"></span> Gold Tier · Beta</div>
+      </div>
+    </div>
+
+    <nav style="flex:1; overflow-y:auto; padding-bottom:16px;">
+      <div class="nav-group">
+        <div class="nav-group-label">Wealth</div>
+        <div class="nav-item active"><span class="ni">🏅</span> Wealth Score</div>
+        <div class="nav-item"><span class="ni">⊞</span> Dashboard</div>
+        <div class="nav-item"><span class="ni">↕</span> Transactions</div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Build</div>
+        <div class="nav-item"><span class="ni">📊</span> Income Pillars</div>
+        <div class="nav-item"><span class="ni">🛡</span> Tax Hub</div>
+        <div class="nav-item"><span class="ni">📈</span> Investments</div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Play</div>
+        <div class="nav-item"><span class="ni">🎮</span> Gamification</div>
+        <div class="nav-item"><span class="ni">🌐</span> Community</div>
+        <div class="nav-item"><span class="ni">🤖</span> AI Coach</div>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- ══════════════════════════ MAIN ══════════════════════════════ -->
+  <div class="main">
+
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <div class="greeting-name">Good morning, Walker 👋</div>
+        <div class="greeting-sub">
+          Friday, March 6, 2026 &nbsp;·&nbsp;
+          Wealth Status: <strong>STRONG 🟡</strong> &nbsp;·&nbsp;
+          You grew your net worth by <strong>$12.4k</strong> this month
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="streak-pill">🔥 30-day streak</div>
+        <button class="btn-add">+ Add Income</button>
+        <div class="icon-btn">🔔<div class="bdot"></div></div>
+        <div class="icon-btn">❓</div>
+        <div class="icon-btn">👤<div class="bdot"></div></div>
+      </div>
+    </header>
+
+    <!-- Grid -->
+    <div class="content">
+
+      <!-- ══ LEFT COLUMN ══════════════════════════════════════════ -->
+      <div class="section-gap">
+
+        <!-- Hex Radar Score Card — 647 centered in polygon, matching screenshot -->
+        <div class="hex-score-card">
+          <div class="hex-card-title">Wealth Score</div>
+
+          <svg width="240" height="240" viewBox="0 0 240 240" style="display:block;margin:0 auto -4px;">
+            <defs>
+              <linearGradient id="textGoldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FFE680"/>
+                <stop offset="100%" stop-color="#D4AF37"/>
+              </linearGradient>
+            </defs>
+
+            <!-- ── Grid hexagons (flat-top orientation) ── -->
+            <!-- R=90 outer -->
+            <polygon points="75,42.06 165,42.06 210,120 165,197.94 75,197.94 30,120"
+                     fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <!-- R=67.5 -->
+            <polygon points="86.25,61.54 153.75,61.54 187.5,120 153.75,178.46 86.25,178.46 52.5,120"
+                     fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+            <!-- R=45 -->
+            <polygon points="97.5,81.03 142.5,81.03 165,120 142.5,158.97 97.5,158.97 75,120"
+                     fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+            <!-- R=22.5 inner -->
+            <polygon points="108.75,100.51 131.25,100.51 142.5,120 131.25,139.49 108.75,139.49 97.5,120"
+                     fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+
+            <!-- ── Axis spokes ── -->
+            <line x1="120" y1="120" x2="75"  y2="42.06"  stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+            <line x1="120" y1="120" x2="165" y2="42.06"  stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+            <line x1="120" y1="120" x2="210" y2="120"    stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+            <line x1="120" y1="120" x2="165" y2="197.94" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+            <line x1="120" y1="120" x2="75"  y2="197.94" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+            <line x1="120" y1="120" x2="30"  y2="120"    stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+
+            <!-- ── Data polygon fill ──
+                 Values (clockwise from upper-left):
+                 UL(-120°)=66, UR(-60°)=72, R(0°)=79, LR(60°)=32, LL(120°)=76, L(180°)=87
+                 Points: UL(90.3,68.57) UR(152.4,63.88) R(191.1,120) LR(134.4,144.94) LL(85.8,179.23) L(41.7,120) -->
+            <polygon points="90.3,68.57 152.4,63.88 191.1,120 134.4,144.94 85.8,179.23 41.7,120"
+                     fill="rgba(212,175,55,0.07)" stroke="none"/>
+
+            <!-- ── Glow halos under lines ── -->
+            <line x1="90.3"  y1="68.57"  x2="152.4" y2="63.88"  stroke="#D4AF37"  stroke-width="10" stroke-linecap="round" opacity="0.12"/>
+            <line x1="134.4" y1="144.94" x2="85.8"  y2="179.23" stroke="#3b82f6"  stroke-width="10" stroke-linecap="round" opacity="0.18"/>
+            <line x1="85.8"  y1="179.23" x2="41.7"  y2="120"    stroke="#10b981"  stroke-width="8"  stroke-linecap="round" opacity="0.15"/>
+            <line x1="41.7"  y1="120"    x2="90.3"  y2="68.57"  stroke="#10b981"  stroke-width="8"  stroke-linecap="round" opacity="0.15"/>
+
+            <!-- ── Colored edge lines (on top) ── -->
+            <!-- Top edge UL→UR: gold -->
+            <line x1="90.3"  y1="68.57"  x2="152.4" y2="63.88"  stroke="#D4AF37"           stroke-width="2.2" stroke-linecap="round"/>
+            <!-- UR→R: pale white -->
+            <line x1="152.4" y1="63.88"  x2="191.1" y2="120"    stroke="rgba(220,230,255,.75)" stroke-width="2"   stroke-linecap="round"/>
+            <!-- R→LR: light blue -->
+            <line x1="191.1" y1="120"    x2="134.4" y2="144.94" stroke="rgba(180,210,255,.65)" stroke-width="2"   stroke-linecap="round"/>
+            <!-- LR→LL: electric blue (through the 32 low point) -->
+            <line x1="134.4" y1="144.94" x2="85.8"  y2="179.23" stroke="#60a5fa"            stroke-width="2.2" stroke-linecap="round"/>
+            <!-- LL→L: teal/green -->
+            <line x1="85.8"  y1="179.23" x2="41.7"  y2="120"    stroke="#34d399"            stroke-width="2.2" stroke-linecap="round"/>
+            <!-- L→UL: green -->
+            <line x1="41.7"  y1="120"    x2="90.3"  y2="68.57"  stroke="#10b981"            stroke-width="2.2" stroke-linecap="round"/>
+
+            <!-- ── Node dots ── -->
+            <circle cx="90.3"  cy="68.57"  r="3.5" fill="#D4AF37"            opacity="0.85"/>
+            <circle cx="152.4" cy="63.88"  r="3.5" fill="#D4AF37"            opacity="0.85"/>
+            <circle cx="191.1" cy="120"    r="3"   fill="rgba(220,230,255,.8)"/>
+            <!-- LR (32): bright blue glow node -->
+            <circle cx="134.4" cy="144.94" r="9"   fill="rgba(59,130,246,.18)"/>
+            <circle cx="134.4" cy="144.94" r="5"   fill="#93c5fd"/>
+            <circle cx="134.4" cy="144.94" r="2.5" fill="white"/>
+            <circle cx="85.8"  cy="179.23" r="3.5" fill="#34d399"            opacity="0.85"/>
+            <circle cx="41.7"  cy="120"    r="3.5" fill="#10b981"            opacity="0.85"/>
+
+            <!-- ── Top peak glow dot (midpoint of top edge, the "brightest point") ── -->
+            <circle cx="121.35" cy="66.23" r="10"  fill="rgba(255,160,0,.14)"/>
+            <circle cx="121.35" cy="66.23" r="5.5" fill="#FF9500" opacity="0.9"/>
+            <circle cx="121.35" cy="66.23" r="2.5" fill="#FFE000"/>
+
+            <!-- ── Value labels at axis tips ── -->
+            <text x="66"  y="30"   text-anchor="middle" fill="rgba(255,255,255,.6)"  font-size="13" font-weight="600" font-family="system-ui,sans-serif">66</text>
+            <text x="174" y="30"   text-anchor="middle" fill="rgba(255,255,255,.6)"  font-size="13" font-weight="600" font-family="system-ui,sans-serif">72</text>
+            <text x="228" y="125"  text-anchor="start"  fill="rgba(255,255,255,.6)"  font-size="13" font-weight="600" font-family="system-ui,sans-serif">79</text>
+            <text x="174" y="217"  text-anchor="middle" fill="rgba(147,197,253,.85)" font-size="13" font-weight="600" font-family="system-ui,sans-serif">32</text>
+            <text x="66"  y="217"  text-anchor="middle" fill="rgba(255,255,255,.6)"  font-size="13" font-weight="600" font-family="system-ui,sans-serif">76</text>
+            <text x="12"  y="125"  text-anchor="end"    fill="rgba(255,255,255,.6)"  font-size="13" font-weight="600" font-family="system-ui,sans-serif">87</text>
+
+            <!-- ── Center score text ── -->
+            <text x="120" y="108" text-anchor="middle"
+                  fill="url(#textGoldGrad)"
+                  font-size="48" font-weight="900"
+                  font-family="-apple-system,BlinkMacSystemFont,system-ui,sans-serif"
+                  style="filter:drop-shadow(0 0 10px rgba(212,175,55,.6))">647</text>
+            <text x="120" y="128" text-anchor="middle"
+                  fill="#D4AF37"
+                  font-size="11" font-weight="800" letter-spacing="3"
+                  font-family="system-ui,sans-serif">GOLD</text>
+          </svg>
+
+          <!-- Level / XP pill -->
+          <div class="level-pill">
+            🎮 Level 5: Wealth Creator &nbsp;
+            <span class="level-pill-xp">$600 / 18,000 XP ×</span>
+          </div>
+        </div>
+
+        <!-- Income Breakdown Card — matches screenshot cash flow section -->
+        <div class="income-breakdown-card">
+          <div class="ib-header">
+            <span class="ib-title">Cash Flow</span>
+            <div class="ib-pill">🌿 35% savings · $4,500 →</div>
+          </div>
+
+          <!-- W.2 Employment: 75.3% of total -->
+          <div class="ib-row">
+            <div class="ib-row-top">
+              <span class="ib-name">W.2 Employment</span>
+              <span class="ib-amt" style="color:#f1f5f9;">$7,300</span>
+            </div>
+            <div class="ib-bar-track">
+              <div class="ib-bar-fill" style="width:75.3%;background:linear-gradient(90deg,#10b981,#14b8a6);"></div>
+            </div>
+          </div>
+
+          <!-- Investments: 12.9% -->
+          <div class="ib-row">
+            <div class="ib-row-top">
+              <span class="ib-name">Investments</span>
+              <span class="ib-amt" style="color:#3b82f6;">$1,250</span>
+            </div>
+            <div class="ib-bar-track">
+              <div class="ib-bar-fill" style="width:12.9%;background:linear-gradient(90deg,#3b82f6,#60a5fa);"></div>
+            </div>
+          </div>
+
+          <!-- Side Hustle: 6.7% -->
+          <div class="ib-row">
+            <div class="ib-row-top">
+              <span class="ib-name">Side Hustle</span>
+              <span class="ib-amt" style="color:#D4AF37;">$650</span>
+            </div>
+            <div class="ib-bar-track">
+              <div class="ib-bar-fill" style="width:6.7%;background:linear-gradient(90deg,#D4AF37,#FFD700);"></div>
+            </div>
+          </div>
+
+          <!-- Crypto Assets: 3.6% -->
+          <div class="ib-row">
+            <div class="ib-row-top">
+              <span class="ib-name">Crypto Assets</span>
+              <span class="ib-amt" style="color:#8b5cf6;">$350</span>
+            </div>
+            <div class="ib-bar-track">
+              <div class="ib-bar-fill" style="width:3.6%;background:linear-gradient(90deg,#8b5cf6,#a78bfa);"></div>
+            </div>
+          </div>
+
+          <!-- Real Estate: 1.5% -->
+          <div class="ib-row">
+            <div class="ib-row-top">
+              <span class="ib-name">Real Estate</span>
+              <span class="ib-amt" style="color:rgba(255,255,255,.55);">$150</span>
+            </div>
+            <div class="ib-bar-track">
+              <div class="ib-bar-fill" style="width:1.5%;background:rgba(255,255,255,.3);"></div>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div class="ib-footer">
+            <span>Goal: <strong style="color:rgba(255,255,255,.6);">5</strong> income streams</span>
+            <div class="ib-streams">
+              <span class="ib-stream-tag" style="background:rgba(16,185,129,.15);color:#10b981;">4</span>
+              <span class="ib-stream-tag" style="background:rgba(212,175,55,.15);color:#D4AF37;">8</span>
+              <span class="ib-stream-tag" style="background:rgba(255,255,255,.05);color:rgba(255,255,255,.3);">12</span>
+              <span style="width:20px;height:20px;background:rgba(255,255,255,.06);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;cursor:pointer;color:rgba(255,255,255,.3);">×</span>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /left col -->
+
+      <!-- ══ CENTRE COLUMN ════════════════════════════════════════ -->
+      <div class="section-gap">
+
+        <!-- Net Worth -->
+        <div class="nw-card">
+          <div class="nw-top">
+            <div>
+              <div class="card-title" style="margin-bottom:6px;">Net Worth</div>
+              <div class="nw-val">$284,500</div>
+              <div class="nw-change">▲ $12,400 this month &nbsp;·&nbsp; <span style="color:rgba(255,255,255,.35)">on track for </span> <span style="color:#D4AF37;font-weight:700">$300k goal</span></div>
+            </div>
+            <div class="time-tabs">
+              <div class="ttab">6M</div>
+              <div class="ttab active">1Y</div>
+              <div class="ttab">All</div>
+            </div>
+          </div>
+          <canvas id="nwChart" height="120"></canvas>
+        </div>
+
+        <!-- KPI Row — large stat cards from Staking Bank / Finrise -->
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="kpi-lbl">💼 W-2 Income</div>
+            <div class="kpi-val green">$7,300</div>
+            <div class="kpi-delta green">▲ +3.2%</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">💸 Expenses</div>
+            <div class="kpi-val red">$4,900</div>
+            <div class="kpi-delta red">▼ −$80 vs target</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">🏦 Savings Rate</div>
+            <div class="kpi-val gold">28%</div>
+            <div class="kpi-delta green">▲ +2.7% this month</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">📈 Investments</div>
+            <div class="kpi-val blue">$1,250</div>
+            <div class="kpi-delta green">▲ +$120 gain</div>
+          </div>
+        </div>
+
+        <!-- Spending Breakdown — concentric arcs from Finrise -->
+        <div class="card spending-section">
+          <div class="card-header">
+            <span class="card-title">Top Spending</span>
+            <div class="time-tabs"><div class="ttab active">Month</div><div class="ttab">YTD</div></div>
+          </div>
+          <div class="spending-inner">
+            <div style="width:140px;flex-shrink:0;">
+              <canvas id="donutChart" width="140" height="140"></canvas>
+            </div>
+            <div class="spending-legend" style="flex:1;">
+              <div class="legend-item"><div class="ldot" style="background:#ef4444"></div> Dining &amp; Food <span class="lpct">28%</span></div>
+              <div class="legend-item"><div class="ldot" style="background:#3b82f6"></div> Housing &amp; Utilities <span class="lpct">22%</span></div>
+              <div class="legend-item"><div class="ldot" style="background:#8b5cf6"></div> Transport <span class="lpct">15%</span></div>
+              <div class="legend-item"><div class="ldot" style="background:#10b981"></div> Investments <span class="lpct">19%</span></div>
+              <div class="legend-item"><div class="ldot" style="background:#D4AF37"></div> Subscriptions <span class="lpct">8%</span></div>
+              <div class="legend-item"><div class="ldot" style="background:#64748b"></div> Other <span class="lpct">8%</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Income Pillars -->
+        <div class="card pillars-card">
+          <div class="card-header">
+            <span class="card-title">Income Pillars</span>
+            <span style="font-size:11px;color:#10b981;font-weight:700;">Diversification: 79/100 🌱</span>
+          </div>
+          <div class="pillar-row">
+            <div class="pillar-name">W-2 Employment</div>
+            <div class="pillar-track"><div class="pillar-fill" style="width:76%;background:linear-gradient(90deg,#10b981,#059669);"></div></div>
+            <div class="pillar-amt green">$7,300</div>
+          </div>
+          <div class="pillar-row">
+            <div class="pillar-name">Investments</div>
+            <div class="pillar-track"><div class="pillar-fill" style="width:13%;background:linear-gradient(90deg,#3b82f6,#2563eb);"></div></div>
+            <div class="pillar-amt blue">$1,250</div>
+          </div>
+          <div class="pillar-row">
+            <div class="pillar-name">Side Hustle</div>
+            <div class="pillar-track"><div class="pillar-fill" style="width:6.3%;background:linear-gradient(90deg,#D4AF37,#8B6914);"></div></div>
+            <div class="pillar-amt gold">$650</div>
+          </div>
+          <div class="pillar-row">
+            <div class="pillar-name">Crypto Assets</div>
+            <div class="pillar-track"><div class="pillar-fill" style="width:3.4%;background:linear-gradient(90deg,#8b5cf6,#6d28d9);"></div></div>
+            <div class="pillar-amt purple">$350</div>
+          </div>
+          <div class="pillar-row" style="margin-bottom:0;">
+            <div class="pillar-name">Real Estate</div>
+            <div class="pillar-track"><div class="pillar-fill" style="width:1.5%;background:linear-gradient(90deg,#14b8a6,#0d9488);"></div></div>
+            <div class="pillar-amt teal">$150</div>
+          </div>
+        </div>
+
+        <!-- Wealth Journey — projection milestones -->
+        <div class="card journey-card">
+          <div class="card-header">
+            <span class="card-title">Wealth Journey — Level 5: Wealth Creator</span>
+            <span class="card-action">Full View →</span>
+          </div>
+          <canvas id="journeyChart" height="90"></canvas>
+          <div class="journey-milestones" style="margin-top:12px;">
+            <div class="milestone">
+              <div class="ms-label">Today</div>
+              <div class="ms-val">$284k</div>
+              <div class="ms-time">Current</div>
+            </div>
+            <div class="milestone">
+              <div class="ms-label">2 Years</div>
+              <div class="ms-val" style="color:#D4AF37;">$520k</div>
+              <div class="ms-time">+$2,300/mo</div>
+            </div>
+            <div class="milestone">
+              <div class="ms-label">5 Years</div>
+              <div class="ms-val" style="color:#10b981;">$1.1M</div>
+              <div class="ms-time" style="color:#10b981;">🎯 Diamond</div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /centre col -->
+
+      <!-- ══ RIGHT COLUMN ═════════════════════════════════════════ -->
+      <div class="section-gap">
+
+        <!-- Today's Challenge — from WealthUp imgs 1/2 with XP coin -->
+        <div class="challenge-card">
+          <div class="xp-coin">+120<br>XP</div>
+          <div class="challenge-eyebrow">⏰ Today's Challenge</div>
+          <div class="challenge-title">Cut dining spend<br>by 20% this week</div>
+          <div class="challenge-desc">You're at 19% vs your 10% target.<br>One week of focus earns +120 XP.</div>
+          <div class="progress-row">
+            <span class="progress-label">Progress</span>
+            <span class="progress-pct">19% / 20% target</span>
+          </div>
+          <div class="prog-track"><div class="prog-fill"></div></div>
+          <div class="this-month">
+            <div class="tm-stat">
+              <div class="tm-lbl">Income</div>
+              <div class="tm-val green">$6.4k</div>
+            </div>
+            <div class="tm-stat">
+              <div class="tm-lbl">Expenses</div>
+              <div class="tm-val red">$4.9k</div>
+            </div>
+            <div class="tm-stat">
+              <div class="tm-lbl">Saved</div>
+              <div class="tm-val gold">$1.5k</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Insights — from WealthUp imgs 1/2 -->
+        <div class="ai-card">
+          <div class="ai-header">
+            <div class="ai-title"><div class="ai-live"></div> AI Insights</div>
+            <div style="font-size:11px;color:rgba(255,255,255,.3);">Powered by Claude</div>
+          </div>
+          <div class="ai-insight">
+            Walker, your savings rate increased <span class="hi">2.7%</span> this month.
+            If you invest <span class="hi">$600/mo</span>, you could have <span class="hi">$1M in 23 years</span>.
+          </div>
+          <div class="rec-label">Recommended Actions</div>
+          <div class="rec-item"><div class="rec-check">✓</div> Invest $300 surplus into index fund</div>
+          <div class="rec-item"><div class="rec-check">✓</div> Cut dining spend by $80 this week</div>
+          <div class="rec-item"><div class="rec-check">✓</div> Cancel unused subscriptions ($24/mo)</div>
+        </div>
+
+        <!-- Transaction History — Finrise style with status badges -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Recent Transactions</span>
+            <div style="display:flex;gap:6px;">
+              <span style="font-size:10px;padding:3px 9px;border-radius:20px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.5);cursor:pointer;">All</span>
+              <span style="font-size:10px;padding:3px 9px;border-radius:20px;background:rgba(16,185,129,.12);color:#10b981;cursor:pointer;">Income</span>
+              <span style="font-size:10px;padding:3px 9px;border-radius:20px;background:rgba(255,255,255,.04);color:rgba(255,255,255,.35);cursor:pointer;">Spending</span>
+            </div>
+          </div>
+          <div class="txn-list">
+            <div class="txn">
+              <div class="txn-icon" style="background:rgba(16,185,129,.12);">💰</div>
+              <div class="txn-info">
+                <div class="txn-name">Salary Deposit</div>
+                <div class="txn-date">Mar 1 · 9:00 AM</div>
+              </div>
+              <div class="txn-right">
+                <div class="txn-amt green">+$7,300</div>
+                <div class="status-pill s-ok">SUCCESS</div>
+              </div>
+            </div>
+            <div class="txn">
+              <div class="txn-icon" style="background:rgba(239,68,68,.1);">🍽</div>
+              <div class="txn-info">
+                <div class="txn-name">Cheesecake Factory</div>
+                <div class="txn-date">Mar 5 · 7:42 PM</div>
+              </div>
+              <div class="txn-right">
+                <div class="txn-amt red">−$94.20</div>
+                <div class="status-pill s-ok">SUCCESS</div>
+              </div>
+            </div>
+            <div class="txn">
+              <div class="txn-icon" style="background:rgba(59,130,246,.1);">📈</div>
+              <div class="txn-info">
+                <div class="txn-name">Fidelity Auto-Invest</div>
+                <div class="txn-date">Mar 5 · 6:00 AM</div>
+              </div>
+              <div class="txn-right">
+                <div class="txn-amt green">+$300</div>
+                <div class="status-pill s-ok">SUCCESS</div>
+              </div>
+            </div>
+            <div class="txn">
+              <div class="txn-icon" style="background:rgba(139,92,246,.1);">🎵</div>
+              <div class="txn-info">
+                <div class="txn-name">Spotify Premium</div>
+                <div class="txn-date">Mar 4 · 11:55 AM</div>
+              </div>
+              <div class="txn-right">
+                <div class="txn-amt red">−$11.99</div>
+                <div class="status-pill s-ok">SUCCESS</div>
+              </div>
+            </div>
+            <div class="txn">
+              <div class="txn-icon" style="background:rgba(212,175,55,.1);">🏡</div>
+              <div class="txn-info">
+                <div class="txn-name">Rent — March</div>
+                <div class="txn-date">Mar 1 · 8:00 AM</div>
+              </div>
+              <div class="txn-right">
+                <div class="txn-amt red">−$1,800</div>
+                <div class="status-pill s-pend">SCHEDULED</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity Heatmap — GitHub-style from Finrise -->
+        <div class="card heatmap-card">
+          <div class="card-header">
+            <span class="card-title">Savings Activity</span>
+            <span style="font-size:11px;color:rgba(255,255,255,.3);">Last 52 weeks</span>
+          </div>
+          <div class="heatmap-grid" id="heatmap"></div>
+          <div class="heatmap-months">
+            <span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>
+            <span>Jan</span><span>Feb</span><span>Mar</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:9.5px;color:rgba(255,255,255,.25);">
+            Less
+            <div class="hcell h0" style="width:10px;height:10px;"></div>
+            <div class="hcell h1" style="width:10px;height:10px;"></div>
+            <div class="hcell h2" style="width:10px;height:10px;"></div>
+            <div class="hcell h3" style="width:10px;height:10px;"></div>
+            <div class="hcell h4" style="width:10px;height:10px;"></div>
+            More
+          </div>
+        </div>
+
+      </div><!-- /right col -->
+
+    </div><!-- /content grid -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ── Chart defaults ──────────────────────────────────────────────────
+Chart.defaults.color = 'rgba(255,255,255,0.4)';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif";
+
+// ── Net Worth Area Chart ────────────────────────────────────────────
+const nwCtx = document.getElementById('nwChart').getContext('2d');
+const nwGrad = nwCtx.createLinearGradient(0, 0, 0, 120);
+nwGrad.addColorStop(0, 'rgba(212,175,55,0.3)');
+nwGrad.addColorStop(1, 'rgba(212,175,55,0)');
+new Chart(nwCtx, {
+  type: 'line',
+  data: {
+    labels: ['Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'],
+    datasets: [{
+      data: [180000,192000,198000,205000,214000,221000,228000,240000,252000,260000,268000,278000,284500],
+      borderColor: '#D4AF37', borderWidth: 2, fill: true, backgroundColor: nwGrad,
+      tension: 0.45, pointRadius: 0, pointHoverRadius: 5,
+      pointHoverBackgroundColor: '#FFD700', pointHoverBorderColor: '#fff', pointHoverBorderWidth: 2,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { display: false }, tooltip: {
+      backgroundColor: 'rgba(10,14,28,0.95)',
+      borderColor: 'rgba(212,175,55,0.3)', borderWidth: 1,
+      titleColor: 'rgba(255,255,255,0.6)', bodyColor: '#FFD700',
+      callbacks: { label: ctx => ' $' + ctx.raw.toLocaleString() }
+    }},
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+      y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { font: { size: 10 },
+        callback: v => '$' + (v/1000).toFixed(0) + 'k' } }
+    }
+  }
+});
+
+// Radar and mini CF chart replaced with SVG + HTML in left column
+
+// ── Donut Chart ─────────────────────────────────────────────────────
+new Chart(document.getElementById('donutChart'), {
+  type: 'doughnut',
+  data: {
+    datasets: [{
+      data: [28, 22, 15, 19, 8, 8],
+      backgroundColor: ['#ef4444','#3b82f6','#8b5cf6','#10b981','#D4AF37','#475569'],
+      borderWidth: 0, hoverOffset: 6,
+    }]
+  },
+  options: {
+    responsive:false, cutout:'72%',
+    plugins:{ legend:{display:false}, tooltip:{
+      backgroundColor:'rgba(10,14,28,.95)',
+      borderColor:'rgba(255,255,255,.1)', borderWidth:1,
+      bodyColor:'#f1f5f9',
+    }}
+  }
+});
+
+// ── Wealth Journey Projection ───────────────────────────────────────
+const jCtx = document.getElementById('journeyChart').getContext('2d');
+const jGrad = jCtx.createLinearGradient(0,0,0,90);
+jGrad.addColorStop(0, 'rgba(16,185,129,.25)');
+jGrad.addColorStop(1, 'rgba(16,185,129,0)');
+new Chart(jCtx, {
+  type:'line',
+  data:{
+    labels:['Now','6M','1Y','2Y','3Y','5Y'],
+    datasets:[{
+      data:[284500,320000,370000,520000,720000,1100000],
+      borderColor:'#10b981', borderWidth:2.5, fill:true, backgroundColor:jGrad,
+      tension:0.5, pointRadius:[5,0,0,5,0,7],
+      pointBackgroundColor:['#10b981','#10b981','#10b981','#D4AF37','#10b981','#FFD700'],
+      pointBorderColor:'#fff', pointBorderWidth:2,
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:true,
+    plugins:{legend:{display:false}, tooltip:{
+      backgroundColor:'rgba(10,14,28,.95)', borderColor:'rgba(255,255,255,.1)', borderWidth:1,
+      callbacks:{label:ctx=>' $'+(ctx.raw/1000).toFixed(0)+'k'}
+    }},
+    scales:{
+      x:{grid:{display:false}, ticks:{font:{size:9.5}}},
+      y:{grid:{color:'rgba(255,255,255,.03)'}, ticks:{font:{size:9.5}, callback:v=>'$'+(v/1000).toFixed(0)+'k'}}
+    }
+  }
+});
+
+// ── Savings Heatmap ─────────────────────────────────────────────────
+const hmap = document.getElementById('heatmap');
+const hData = [
+  0,1,0,2,1,0,1,2,1,3,2,1,2,
+  1,0,2,1,3,2,1,0,2,3,2,1,3,
+  2,1,3,2,1,0,2,3,4,3,2,1,2,
+  1,2,1,3,2,4,3,2,1,3,4,3,2,
+  3,4,3,2,3,4,3,2,4,3,2,3,4,
+  2,3,4,3,2,3,4,3,4,3,4,3,4,
+];
+hData.forEach(v => {
+  const c = document.createElement('div');
+  c.className = 'hcell h' + v;
+  hmap.appendChild(c);
+});
+</script>
+</body>
+</html>

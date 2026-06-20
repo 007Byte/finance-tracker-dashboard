@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ─── WealthUp Design Tokens ──────────────────────────────────────────────── */
+:root {
+  --wu-bg:           #070b17;
+  --wu-bg-card:      rgba(255, 255, 255, 0.04);
+  --wu-border:       rgba(255, 255, 255, 0.08);
+  --wu-border-gold:  rgba(212, 175, 55, 0.22);
+  --wu-gold:         #D4AF37;
+  --wu-gold-bright:  #FFD700;
+  --wu-green:        #10b981;
+  --wu-blue:         #3b82f6;
+  --wu-purple:       #8b5cf6;
+  --wu-red:          #ef4444;
+  --wu-sidebar-w:    192px;
+}
+
+/* ─── Dark-space global background ────────────────────────────────────────── */
+body {
+  background-color: var(--wu-bg);
+  background-image:
+    radial-gradient(ellipse at 15% 45%, rgba(16, 185, 129, 0.07) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 15%, rgba(212, 175, 55, 0.07) 0%, transparent 45%),
+    radial-gradient(ellipse at 60% 85%, rgba(59, 130, 246, 0.05) 0%, transparent 45%);
+  color: #f1f5f9;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+}
+
+/* ─── Glass card utility ───────────────────────────────────────────────────── */
+.wu-card {
+  background: var(--wu-bg-card);
+  border: 1px solid var(--wu-border);
+  border-radius: 14px;
+  backdrop-filter: blur(12px);
+}
+.wu-card-gold {
+  background: rgba(8, 12, 24, 0.75);
+  border: 1px solid var(--wu-border-gold);
+  border-radius: 14px;
+  backdrop-filter: blur(12px);
+}
+
+/* ─── Scrollbar ────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.25); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 55, 0.45); }
+
+/* ─── Skip Navigation ─────────────────────────────────────────────────────── */
+.skip-nav {
+  position: absolute;
+  top: -100%;
+  left: 16px;
+  z-index: 100;
+  padding: 8px 16px;
+  background: #059669;
+  color: white;
+  border-radius: 0 0 8px 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+.skip-nav:focus {
+  top: 0;
+  outline: 2px solid #059669;
+  outline-offset: 2px;
+}
+
+/* ─── Focus Visible ───────────────────────────────────────────────────────── */
+/* Ensure visible focus rings for keyboard navigation */
+:focus-visible {
+  outline: 2px solid #059669;
+  outline-offset: 2px;
+}
+
+/* ─── Reduced Motion ──────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

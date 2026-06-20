@@ -1,0 +1,1 @@
+import{r as s}from"./vendor-icons-CDFalklG.js";import{b as c,m as i,I as l}from"./index-C8AD6Zdz.js";function m(){const{user:e}=c(),[t,f]=s.useState(i),[o,r]=s.useState(!l),[u,h]=s.useState(null),[a,E]=s.useState(0),n=s.useCallback(()=>{},[]);return s.useEffect(()=>{{r(!1);return}},[e,a]),{household:t,isLoading:o,error:u,refresh:n}}export{m as u};

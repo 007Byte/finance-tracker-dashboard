@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WealthUp — Design 01: Deep Space Glassmorphism</title>
+<style>
+  /* ─── Reset & Base ─────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-void:      #060b14;
+    --bg-surface:   #0c1424;
+    --bg-elevated:  #111d30;
+    --glass-bg:     rgba(255,255,255,0.04);
+    --glass-border: rgba(255,255,255,0.08);
+    --glass-hover:  rgba(255,255,255,0.07);
+
+    --gold:         #f5c542;
+    --gold-dim:     #c9971f;
+    --gold-glow:    rgba(245,197,66,0.18);
+    --emerald:      #00d68f;
+    --emerald-dim:  #059669;
+    --emerald-glow: rgba(0,214,143,0.15);
+    --red:          #ff4d6a;
+    --amber:        #ffb347;
+    --blue:         #4da6ff;
+    --purple:       #a78bfa;
+    --teal:         #2dd4bf;
+    --pink:         #f472b6;
+
+    --text-primary:   #f0f4ff;
+    --text-secondary: #7a8fa8;
+    --text-muted:     #3d5068;
+
+    --radius-sm:  8px;
+    --radius-md:  14px;
+    --radius-lg:  20px;
+    --radius-xl:  28px;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg-void);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow: hidden;
+  }
+
+  /* ─── Layout Shell ─────────────────────────────────────── */
+  .shell {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    grid-template-rows: 100vh;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ─── Background Orbs ──────────────────────────────────── */
+  .bg-orbs {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.35;
+  }
+  .orb-1 { width: 600px; height: 600px; background: radial-gradient(circle, #1a6b4a, transparent); top: -200px; left: -100px; }
+  .orb-2 { width: 500px; height: 500px; background: radial-gradient(circle, #1a2e6b, transparent); top: 100px; right: -100px; }
+  .orb-3 { width: 400px; height: 400px; background: radial-gradient(circle, #5b3d8a, transparent); bottom: -100px; left: 300px; }
+  .orb-4 { width: 300px; height: 300px; background: radial-gradient(circle, #6b3a1a, transparent); bottom: 200px; right: 200px; opacity: 0.2; }
+
+  /* Subtle star-field grid */
+  .shell::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.15) 0%, transparent 100%),
+      radial-gradient(1px 1px at 80% 10%, rgba(255,255,255,0.1) 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 70%, rgba(255,255,255,0.12) 0%, transparent 100%),
+      radial-gradient(1px 1px at 40% 90%, rgba(255,255,255,0.08) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 50%, rgba(255,255,255,0.1) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── Sidebar ───────────────────────────────────────────── */
+  .sidebar {
+    position: relative;
+    z-index: 10;
+    background: rgba(10, 18, 32, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-right: 1px solid var(--glass-border);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .sidebar::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0.4;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 0 20px var(--gold-glow);
+  }
+  .logo-text {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    background: linear-gradient(90deg, var(--gold), #fff8e0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .logo-badge {
+    margin-left: auto;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--gold);
+    border: 1px solid rgba(245,197,66,0.3);
+    border-radius: 4px;
+    padding: 2px 6px;
+    text-transform: uppercase;
+  }
+
+  /* User tile */
+  .sidebar-user {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .avatar-ring {
+    position: relative;
+    width: 40px; height: 40px;
+  }
+  .avatar-ring::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    background: conic-gradient(var(--gold) 0deg, var(--emerald) 120deg, var(--purple) 240deg, var(--gold) 360deg);
+    z-index: 0;
+    animation: spin 8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .avatar-inner {
+    position: relative;
+    z-index: 1;
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1a2a4a, #0d1a30);
+    border: 2px solid var(--bg-void);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-size: 13px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-tier {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gold);
+    display: flex; align-items: center; gap: 4px;
+    margin-top: 1px;
+  }
+  .tier-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 6px var(--gold-glow); }
+  .user-xp {
+    font-size: 10px;
+    color: var(--text-secondary);
+    margin-left: auto;
+    text-align: right;
+  }
+  .xp-num { display: block; font-size: 13px; font-weight: 600; color: var(--emerald); }
+
+  /* Nav */
+  .sidebar-nav { padding: 12px 12px; flex: 1; overflow-y: auto; }
+  .nav-group-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 10px 12px 4px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 1px;
+    position: relative;
+  }
+  .nav-item:hover { background: var(--glass-hover); color: var(--text-primary); }
+  .nav-item.active {
+    background: linear-gradient(90deg, rgba(245,197,66,0.12), rgba(245,197,66,0.04));
+    color: var(--gold);
+    border: 1px solid rgba(245,197,66,0.15);
+  }
+  .nav-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 20%; bottom: 20%;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--gold);
+    box-shadow: 0 0 8px var(--gold-glow);
+  }
+  .nav-icon { width: 18px; height: 18px; opacity: 0.7; flex-shrink: 0; }
+  .nav-item.active .nav-icon { opacity: 1; }
+  .nav-badge {
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 700;
+    background: rgba(245,197,66,0.15);
+    color: var(--gold);
+    border-radius: 10px;
+    padding: 1px 7px;
+  }
+  .nav-badge.emerald { background: rgba(0,214,143,0.15); color: var(--emerald); }
+  .nav-badge.purple { background: rgba(167,139,250,0.15); color: var(--purple); }
+
+  /* Wealth score mini in sidebar */
+  .sidebar-score-strip {
+    margin: 8px 12px 4px;
+    padding: 12px;
+    background: linear-gradient(135deg, rgba(245,197,66,0.08), rgba(245,197,66,0.03));
+    border: 1px solid rgba(245,197,66,0.15);
+    border-radius: var(--radius-md);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .score-mini-circle {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: conic-gradient(var(--gold) 0deg, var(--gold) 274deg, rgba(255,255,255,0.05) 274deg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800; color: var(--gold);
+    position: relative;
+  }
+  .score-mini-circle::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: var(--bg-void);
+  }
+  .score-mini-circle span { position: relative; z-index: 1; }
+  .score-mini-text { flex: 1; }
+  .score-mini-label { font-size: 11px; font-weight: 600; color: var(--gold); }
+  .score-mini-sub { font-size: 10px; color: var(--text-secondary); margin-top: 1px; }
+
+  /* Sidebar bottom */
+  .sidebar-bottom {
+    padding: 16px;
+    border-top: 1px solid var(--glass-border);
+  }
+  .ai-coach-btn {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(0,214,143,0.25);
+    background: linear-gradient(135deg, rgba(0,214,143,0.08), rgba(0,214,143,0.03));
+    color: var(--emerald);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    transition: all 0.15s ease;
+  }
+  .ai-coach-btn:hover { background: rgba(0,214,143,0.12); border-color: rgba(0,214,143,0.4); }
+  .coach-pulse {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--emerald);
+    box-shadow: 0 0 8px var(--emerald-glow);
+    animation: pulse 2s ease infinite;
+    flex-shrink: 0;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.2); }
+  }
+
+  /* ─── Main Content ──────────────────────────────────────── */
+  .main {
+    position: relative;
+    z-index: 5;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.08) transparent;
+  }
+  .main::-webkit-scrollbar { width: 4px; }
+  .main::-webkit-scrollbar-track { background: transparent; }
+  .main::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 4px; }
+
+  /* Top bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(6, 11, 20, 0.8);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .topbar-title { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .topbar-sub { font-size: 13px; color: var(--text-secondary); margin-top: 1px; }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .topbar-date {
+    font-size: 12px;
+    color: var(--text-secondary);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    padding: 6px 12px;
+    border-radius: 20px;
+  }
+  .topbar-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    position: relative;
+    color: var(--text-secondary);
+    font-size: 15px;
+    transition: all 0.15s;
+  }
+  .topbar-btn:hover { background: var(--glass-hover); color: var(--text-primary); }
+  .notif-dot {
+    position: absolute;
+    top: 6px; right: 6px;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--red);
+    border: 1px solid var(--bg-void);
+    box-shadow: 0 0 6px rgba(255,77,106,0.5);
+  }
+
+  /* Content grid */
+  .content {
+    padding: 24px 32px;
+    display: grid;
+    gap: 20px;
+  }
+
+  /* ─── Glass Card ────────────────────────────────────────── */
+  .card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover { border-color: rgba(255,255,255,0.12); }
+  .card-inner { position: relative; z-index: 1; }
+
+  /* Card shimmer line */
+  .card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+    pointer-events: none;
+  }
+
+  /* ─── Hero Row: Wealth Score + KPIs ─────────────────────── */
+  .hero-row {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  /* Score Card */
+  .score-card {
+    padding: 28px;
+    background: linear-gradient(145deg, rgba(20, 35, 60, 0.9), rgba(12, 20, 40, 0.95));
+    border-color: rgba(245,197,66,0.2);
+  }
+  .score-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(245,197,66,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .score-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .score-label { font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--text-secondary); }
+  .score-tier-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: linear-gradient(135deg, rgba(245,197,66,0.15), rgba(245,197,66,0.05));
+    border: 1px solid rgba(245,197,66,0.3);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px; font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.5px;
+  }
+  .tier-gem { font-size: 14px; }
+
+  /* SVG Arc */
+  .score-arc-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin-bottom: 20px;
+  }
+  .score-arc-svg { filter: drop-shadow(0 0 16px rgba(245,197,66,0.25)); }
+  .score-center-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -44%);
+    text-align: center;
+  }
+  .score-num {
+    font-size: 54px;
+    font-weight: 800;
+    letter-spacing: -3px;
+    color: var(--gold);
+    line-height: 1;
+    text-shadow: 0 0 30px rgba(245,197,66,0.3);
+  }
+  .score-max { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+  .score-change {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--emerald);
+    display: flex; align-items: center; gap: 4px;
+    justify-content: center;
+    margin-top: 4px;
+  }
+
+  /* Score breakdown bars */
+  .score-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--glass-border);
+  }
+  .breakdown-row {
+    display: grid;
+    grid-template-columns: 140px 1fr 36px;
+    align-items: center;
+    gap: 10px;
+  }
+  .breakdown-label { font-size: 11px; color: var(--text-secondary); }
+  .breakdown-bar-track {
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .breakdown-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s ease;
+  }
+  .breakdown-val { font-size: 11px; font-weight: 600; color: var(--text-primary); text-align: right; }
+
+  /* KPI column */
+  .kpi-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 16px;
+  }
+
+  .kpi-card {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-icon-wrap {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .kpi-label { font-size: 11px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-secondary); }
+  .kpi-value { font-size: 26px; font-weight: 800; letter-spacing: -1px; line-height: 1; color: var(--text-primary); }
+  .kpi-meta {
+    font-size: 11px;
+    color: var(--text-secondary);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .kpi-change {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 6px;
+  }
+  .up { color: var(--emerald); background: rgba(0,214,143,0.1); }
+  .down { color: var(--red); background: rgba(255,77,106,0.1); }
+
+  .kpi-glow {
+    position: absolute;
+    right: -20px; bottom: -20px;
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    filter: blur(40px);
+    pointer-events: none;
+    opacity: 0.4;
+  }
+
+  /* ─── Income Pillars ────────────────────────────────────── */
+  .pillars-card { padding: 24px; }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+  .card-subtitle { font-size: 12px; color: var(--text-secondary); margin-bottom: 20px; }
+  .pillars-grid { display: flex; flex-direction: column; gap: 12px; }
+  .pillar-row { display: grid; grid-template-columns: 130px 1fr 60px 50px; align-items: center; gap: 14px; }
+  .pillar-info { display: flex; align-items: center; gap: 8px; }
+  .pillar-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .pillar-name { font-size: 12px; font-weight: 500; color: var(--text-primary); }
+  .pillar-track {
+    height: 6px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+  }
+  .pillar-fill {
+    height: 100%;
+    border-radius: 6px;
+    position: relative;
+  }
+  .pillar-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 4px; height: 100%;
+    background: rgba(255,255,255,0.4);
+    border-radius: 2px;
+    filter: blur(1px);
+  }
+  .pillar-pct { font-size: 12px; font-weight: 600; color: var(--text-primary); text-align: right; }
+  .pillar-trend { font-size: 11px; font-weight: 600; }
+
+  /* ─── Bottom Row ────────────────────────────────────────── */
+  .bottom-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+  /* Gamification card */
+  .xp-card { padding: 24px; }
+  .level-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, rgba(167,139,250,0.15), rgba(167,139,250,0.05));
+    border: 1px solid rgba(167,139,250,0.25);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px; font-weight: 700; color: var(--purple);
+    margin-bottom: 14px;
+  }
+  .xp-bar-wrap { margin: 14px 0 8px; }
+  .xp-bar-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted); margin-bottom: 6px; }
+  .xp-track {
+    height: 8px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+  }
+  .xp-fill {
+    height: 100%;
+    width: 62%;
+    background: linear-gradient(90deg, var(--purple), #c084fc);
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .xp-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: shimmer 2.5s ease infinite;
+  }
+  @keyframes shimmer { to { left: 200%; } }
+  .xp-meta { font-size: 11px; color: var(--text-secondary); display: flex; justify-content: space-between; }
+
+  .badges-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--glass-border);
+  }
+  .badge-chip {
+    flex: 1;
+    padding: 8px 6px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .badge-icon { font-size: 20px; }
+  .badge-name { font-size: 9px; color: var(--text-muted); text-align: center; font-weight: 500; }
+
+  /* Streak / Daily Challenge */
+  .challenge-card { padding: 24px; border-color: rgba(255,179,71,0.2); }
+  .challenge-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 100%, rgba(255,179,71,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .streak-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .streak-fire {
+    font-size: 32px;
+    filter: drop-shadow(0 0 8px rgba(255,150,50,0.5));
+    line-height: 1;
+  }
+  .streak-count { font-size: 32px; font-weight: 800; color: var(--amber); letter-spacing: -1px; line-height: 1; }
+  .streak-label { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+  .streak-best { font-size: 11px; color: var(--text-muted); margin-left: auto; text-align: right; }
+  .streak-best span { display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+
+  .challenge-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+    background: rgba(255,179,71,0.04);
+    border: 1px solid rgba(255,179,71,0.1);
+    border-radius: var(--radius-sm);
+    margin-bottom: 10px;
+  }
+  .challenge-check {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,179,71,0.4);
+    flex-shrink: 0; margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: var(--amber);
+  }
+  .challenge-check.done { background: rgba(255,179,71,0.15); border-color: var(--amber); }
+  .challenge-text { font-size: 12px; color: var(--text-primary); font-weight: 500; line-height: 1.4; }
+  .challenge-xp { font-size: 10px; color: var(--amber); font-weight: 600; margin-top: 2px; }
+
+  /* Recent Activity */
+  .activity-card { padding: 24px; }
+  .activity-list { display: flex; flex-direction: column; gap: 2px; }
+  .activity-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 8px;
+    border-radius: var(--radius-sm);
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+  .activity-item:hover { background: var(--glass-hover); }
+  .activity-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .activity-body { flex: 1; min-width: 0; }
+  .activity-name { font-size: 12px; font-weight: 500; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .activity-date { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+  .activity-amount { font-size: 13px; font-weight: 700; }
+
+  /* ─── Responsive label ──────────────────────────────────── */
+  .design-label {
+    position: fixed;
+    bottom: 20px;
+    right: 24px;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    z-index: 100;
+    pointer-events: none;
+  }
+  .design-label strong { color: var(--gold); }
+</style>
+</head>
+<body>
+
+<!-- Background atmosphere -->
+<div class="bg-orbs" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+</div>
+
+<div class="shell">
+
+  <!-- ─── SIDEBAR ────────────────────────────────────────── -->
+  <aside class="sidebar" role="navigation" aria-label="Main navigation">
+
+    <!-- Logo -->
+    <div class="sidebar-logo">
+      <div class="logo-icon" aria-hidden="true">💎</div>
+      <span class="logo-text">WealthUp</span>
+      <span class="logo-badge">Beta</span>
+    </div>
+
+    <!-- User -->
+    <div class="sidebar-user">
+      <div class="avatar-ring" aria-hidden="true">
+        <div class="avatar-inner">W</div>
+      </div>
+      <div class="user-info">
+        <div class="user-name">Walker</div>
+        <div class="user-tier"><span class="tier-dot"></span> Gold Tier</div>
+      </div>
+      <div class="user-xp">
+        <span class="xp-num">9,240</span>
+        XP
+      </div>
+    </div>
+
+    <!-- Wealth Score Mini -->
+    <div class="sidebar-score-strip" aria-label="Wealth Score: 647 out of 850">
+      <div class="score-mini-circle" aria-hidden="true"><span>647</span></div>
+      <div class="score-mini-text">
+        <div class="score-mini-label">Wealth Score</div>
+        <div class="score-mini-sub">↑ +12 this month</div>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="sidebar-nav">
+      <div class="nav-group-label">Overview</div>
+      <div class="nav-item active" role="button" aria-current="page">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+        Wealth Score
+        <span class="nav-badge">647</span>
+      </div>
+
+      <div class="nav-group-label">Finance</div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Income Pillars
+        <span class="nav-badge emerald">5</span>
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        Tax Strategy
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        Crypto &amp; DeFi
+        <span class="nav-badge purple">3</span>
+      </div>
+
+      <div class="nav-group-label">Growth</div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        Community
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+        Investments
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a5 5 0 100 10A5 5 0 0012 2zM12 12c-7 0-10 3-10 4v2h20v-2c0-1-3-4-10-4z"/></svg>
+        Avatar &amp; Identity
+      </div>
+    </nav>
+
+    <!-- AI Coach CTA -->
+    <div class="sidebar-bottom">
+      <button class="ai-coach-btn" aria-label="Open AI Wealth Coach">
+        <span class="coach-pulse" aria-hidden="true"></span>
+        AI Wealth Coach
+        <svg style="margin-left:auto;width:14px;height:14px;opacity:0.6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN CONTENT ─────────────────────────────────────── -->
+  <main class="main" role="main" aria-label="Dashboard content">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div>
+        <div class="topbar-title">Good morning, Walker 👋</div>
+        <div class="topbar-sub">Your wealth is growing — here's today's snapshot.</div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-date" aria-label="Today's date">Fri, March 6, 2026</div>
+        <button class="topbar-btn" aria-label="Search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        </button>
+        <button class="topbar-btn" aria-label="Notifications — 3 unread">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="notif-dot" aria-hidden="true"></span>
+        </button>
+        <button class="topbar-btn" aria-label="Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a2 2 0 010 2.83L18 9l2 2-2 2 1.07 1.07a2 2 0 010 2.83l-1.41 1.41a2 2 0 01-2.83 0L13 17l-2 2-2-2-1.83 1.83a2 2 0 01-2.83 0L2.93 17.41a2 2 0 010-2.83L4 13l-2-2 2-2-1.07-1.07a2 2 0 010-2.83l1.41-1.41a2 2 0 012.83 0L9 7l2-2 2 2 1.83-1.83a2 2 0 012.83 0z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <div class="content">
+
+      <!-- ─── HERO ROW ─────────────────────────────────────── -->
+      <div class="hero-row">
+
+        <!-- Wealth Score Card -->
+        <div class="card score-card" aria-labelledby="wealth-score-heading">
+          <div class="card-inner">
+            <div class="score-header">
+              <div>
+                <div id="wealth-score-heading" class="score-label">Wealth Score</div>
+              </div>
+              <div class="score-tier-badge">
+                <span class="tier-gem" aria-hidden="true">🏆</span> Gold Tier
+              </div>
+            </div>
+
+            <!-- SVG Arc Dial -->
+            <div class="score-arc-wrap" aria-label="Wealth score dial showing 647 out of 850">
+              <svg class="score-arc-svg" width="220" height="160" viewBox="0 0 220 160" aria-hidden="true">
+                <defs>
+                  <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#f5c542" stop-opacity="0.3"/>
+                    <stop offset="50%" stop-color="#f5c542"/>
+                    <stop offset="100%" stop-color="#00d68f"/>
+                  </linearGradient>
+                  <filter id="glow">
+                    <feGaussianBlur stdDeviation="3" result="blur"/>
+                    <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+                  </filter>
+                </defs>
+                <!-- Track -->
+                <path d="M 25 140 A 85 85 0 1 1 195 140"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.05)"
+                  stroke-width="10"
+                  stroke-linecap="round"/>
+                <!-- Tick marks -->
+                <g opacity="0.2">
+                  <line x1="25" y1="140" x2="35" y2="140" stroke="white" stroke-width="1.5" transform="rotate(-210 110 140)"/>
+                  <line x1="25" y1="140" x2="33" y2="140" stroke="white" stroke-width="1" transform="rotate(-168 110 140)"/>
+                  <line x1="25" y1="140" x2="35" y2="140" stroke="white" stroke-width="1.5" transform="rotate(-126 110 140)"/>
+                  <line x1="25" y1="140" x2="33" y2="140" stroke="white" stroke-width="1" transform="rotate(-84 110 140)"/>
+                  <line x1="25" y1="140" x2="35" y2="140" stroke="white" stroke-width="1.5" transform="rotate(-42 110 140)"/>
+                  <line x1="25" y1="140" x2="33" y2="140" stroke="white" stroke-width="1" transform="rotate(0 110 140)"/>
+                  <line x1="25" y1="140" x2="35" y2="140" stroke="white" stroke-width="1.5" transform="rotate(42 110 140)"/>
+                </g>
+                <!-- Fill arc (647/850 = 76.1% of 300deg arc = 228.3deg) -->
+                <!-- Arc from -210deg, 228.3deg sweep -->
+                <path d="M 25 140 A 85 85 0 1 1 175.5 64"
+                  fill="none"
+                  stroke="url(#arcGrad)"
+                  stroke-width="10"
+                  stroke-linecap="round"
+                  filter="url(#glow)"/>
+                <!-- Needle dot -->
+                <circle cx="175.5" cy="64" r="7" fill="#f5c542" opacity="0.9" filter="url(#glow)"/>
+                <circle cx="175.5" cy="64" r="3" fill="white"/>
+                <!-- Tier labels -->
+                <text x="22" y="155" fill="rgba(255,255,255,0.25)" font-size="9" font-family="sans-serif">0</text>
+                <text x="100" y="40" fill="rgba(255,255,255,0.25)" font-size="9" font-family="sans-serif" text-anchor="middle">425</text>
+                <text x="192" y="155" fill="rgba(255,255,255,0.25)" font-size="9" font-family="sans-serif" text-anchor="end">850</text>
+              </svg>
+              <div class="score-center-text" aria-hidden="true">
+                <div class="score-num">647</div>
+                <div class="score-max">/ 850</div>
+                <div class="score-change">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                  +12 pts
+                </div>
+              </div>
+            </div>
+
+            <!-- Breakdown Bars -->
+            <div class="score-breakdown" aria-label="Wealth score breakdown">
+              <div class="breakdown-row">
+                <div class="breakdown-label">Income Diversity</div>
+                <div class="breakdown-bar-track"><div class="breakdown-bar-fill" style="width:82%;background:linear-gradient(90deg,#00d68f,#059669)"></div></div>
+                <div class="breakdown-val" style="color:#00d68f">174</div>
+              </div>
+              <div class="breakdown-row">
+                <div class="breakdown-label">Savings Rate</div>
+                <div class="breakdown-bar-track"><div class="breakdown-bar-fill" style="width:68%;background:linear-gradient(90deg,#f5c542,#c9971f)"></div></div>
+                <div class="breakdown-val" style="color:#f5c542">116</div>
+              </div>
+              <div class="breakdown-row">
+                <div class="breakdown-label">Emergency Fund</div>
+                <div class="breakdown-bar-track"><div class="breakdown-bar-fill" style="width:90%;background:linear-gradient(90deg,#4da6ff,#2563EB)"></div></div>
+                <div class="breakdown-val" style="color:#4da6ff">115</div>
+              </div>
+              <div class="breakdown-row">
+                <div class="breakdown-label">Debt-to-Income</div>
+                <div class="breakdown-bar-track"><div class="breakdown-bar-fill" style="width:74%;background:linear-gradient(90deg,#a78bfa,#7C3AED)"></div></div>
+                <div class="breakdown-val" style="color:#a78bfa">94</div>
+              </div>
+              <div class="breakdown-row">
+                <div class="breakdown-label">Investments</div>
+                <div class="breakdown-bar-track"><div class="breakdown-bar-fill" style="width:62%;background:linear-gradient(90deg,#2dd4bf,#0D9488)"></div></div>
+                <div class="breakdown-val" style="color:#2dd4bf">79</div>
+              </div>
+              <div class="breakdown-row">
+                <div class="breakdown-label">Tax Efficiency</div>
+                <div class="breakdown-bar-track"><div class="breakdown-bar-fill" style="width:55%;background:linear-gradient(90deg,#ffb347,#D97706)"></div></div>
+                <div class="breakdown-val" style="color:#ffb347">47</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Grid -->
+        <div class="kpi-col">
+
+          <!-- Net Worth -->
+          <div class="card kpi-card" style="border-color:rgba(0,214,143,0.15)">
+            <div class="card-inner">
+              <div class="kpi-icon-wrap" style="background:rgba(0,214,143,0.1)" aria-hidden="true">💰</div>
+              <div class="kpi-label">Net Worth</div>
+              <div class="kpi-value" style="color:var(--emerald)">$284,500</div>
+              <div class="kpi-meta">
+                <span class="kpi-change up">↑ +$12,400</span>
+                <span>vs last month</span>
+              </div>
+            </div>
+            <div class="kpi-glow" style="background:var(--emerald)" aria-hidden="true"></div>
+          </div>
+
+          <!-- Monthly Cash Flow -->
+          <div class="card kpi-card" style="border-color:rgba(77,166,255,0.15)">
+            <div class="card-inner">
+              <div class="kpi-icon-wrap" style="background:rgba(77,166,255,0.1)" aria-hidden="true">📈</div>
+              <div class="kpi-label">Monthly Cash Flow</div>
+              <div class="kpi-value" style="color:var(--blue)">+$4,820</div>
+              <div class="kpi-meta">
+                <span class="kpi-change up">↑ +$340</span>
+                <span>income - expenses</span>
+              </div>
+            </div>
+            <div class="kpi-glow" style="background:var(--blue)" aria-hidden="true"></div>
+          </div>
+
+          <!-- Savings Rate -->
+          <div class="card kpi-card" style="border-color:rgba(245,197,66,0.15)">
+            <div class="card-inner">
+              <div class="kpi-icon-wrap" style="background:rgba(245,197,66,0.1)" aria-hidden="true">🎯</div>
+              <div class="kpi-label">Savings Rate</div>
+              <div class="kpi-value" style="color:var(--gold)">34.2%</div>
+              <div class="kpi-meta">
+                <span class="kpi-change up">↑ +2.1%</span>
+                <span>target: 30%</span>
+              </div>
+            </div>
+            <div class="kpi-glow" style="background:var(--gold)" aria-hidden="true"></div>
+          </div>
+
+          <!-- Tax Savings -->
+          <div class="card kpi-card" style="border-color:rgba(255,179,71,0.15)">
+            <div class="card-inner">
+              <div class="kpi-icon-wrap" style="background:rgba(255,179,71,0.1)" aria-hidden="true">🛡️</div>
+              <div class="kpi-label">Tax Saved (YTD)</div>
+              <div class="kpi-value" style="color:var(--amber)">$8,340</div>
+              <div class="kpi-meta">
+                <span class="kpi-change up">↑ +$1,200</span>
+                <span>401k + Roth IRA</span>
+              </div>
+            </div>
+            <div class="kpi-glow" style="background:var(--amber)" aria-hidden="true"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ─── INCOME PILLARS ─────────────────────────────── -->
+      <div class="card pillars-card" aria-labelledby="pillars-heading">
+        <div class="card-inner">
+          <div class="card-title" id="pillars-heading">Income Pillars</div>
+          <div class="card-subtitle">Your active income streams — diversification score: <strong style="color:var(--emerald)">82/100</strong></div>
+          <div class="pillars-grid" role="list" aria-label="Income streams">
+            <div class="pillar-row" role="listitem">
+              <div class="pillar-info"><div class="pillar-dot" style="background:var(--emerald)"></div><div class="pillar-name">W-2 Employment</div></div>
+              <div class="pillar-track"><div class="pillar-fill" style="width:72%;background:linear-gradient(90deg,var(--emerald),#059669)"></div></div>
+              <div class="pillar-pct">72%</div>
+              <div class="pillar-trend" style="color:var(--text-muted)">stable</div>
+            </div>
+            <div class="pillar-row" role="listitem">
+              <div class="pillar-info"><div class="pillar-dot" style="background:var(--blue)"></div><div class="pillar-name">Investments</div></div>
+              <div class="pillar-track"><div class="pillar-fill" style="width:14%;background:linear-gradient(90deg,var(--blue),#2563EB)"></div></div>
+              <div class="pillar-pct">14%</div>
+              <div class="pillar-trend" style="color:var(--emerald)">↑ 2%</div>
+            </div>
+            <div class="pillar-row" role="listitem">
+              <div class="pillar-info"><div class="pillar-dot" style="background:var(--purple)"></div><div class="pillar-name">Crypto Yield</div></div>
+              <div class="pillar-track"><div class="pillar-fill" style="width:7%;background:linear-gradient(90deg,var(--purple),#7C3AED)"></div></div>
+              <div class="pillar-pct">7%</div>
+              <div class="pillar-trend" style="color:var(--emerald)">↑ 1%</div>
+            </div>
+            <div class="pillar-row" role="listitem">
+              <div class="pillar-info"><div class="pillar-dot" style="background:var(--teal)"></div><div class="pillar-name">Side Business</div></div>
+              <div class="pillar-track"><div class="pillar-fill" style="width:5%;background:linear-gradient(90deg,var(--teal),#0D9488)"></div></div>
+              <div class="pillar-pct">5%</div>
+              <div class="pillar-trend" style="color:var(--amber)">new</div>
+            </div>
+            <div class="pillar-row" role="listitem">
+              <div class="pillar-info"><div class="pillar-dot" style="background:var(--amber)"></div><div class="pillar-name">Real Estate</div></div>
+              <div class="pillar-track"><div class="pillar-fill" style="width:2%;background:linear-gradient(90deg,var(--amber),#D97706)"></div></div>
+              <div class="pillar-pct">2%</div>
+              <div class="pillar-trend" style="color:var(--text-muted)">planned</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── BOTTOM ROW ────────────────────────────────────── -->
+      <div class="bottom-row">
+
+        <!-- Gamification -->
+        <div class="card xp-card" aria-labelledby="xp-heading">
+          <div class="card-inner">
+            <div class="card-title" id="xp-heading">Wealth Journey</div>
+            <div class="level-badge" aria-label="Level 4 Investor">
+              ⚡ Level 4 — Investor
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary);">9,240 / 14,999 XP to Level 5</div>
+            <div class="xp-bar-wrap" aria-label="XP progress: 62% to next level">
+              <div class="xp-bar-labels"><span>Wealth Creator unlocks at 15k</span><span>62%</span></div>
+              <div class="xp-track"><div class="xp-fill"></div></div>
+            </div>
+            <div class="xp-meta">
+              <span>🪙 924 WealthCoins</span>
+              <span>🔥 14-day streak</span>
+            </div>
+
+            <div class="badges-row" aria-label="Recent badges">
+              <div class="badge-chip"><div class="badge-icon" aria-hidden="true">💰</div><div class="badge-name">First Pillar</div></div>
+              <div class="badge-chip"><div class="badge-icon" aria-hidden="true">🎯</div><div class="badge-name">Goal Crusher</div></div>
+              <div class="badge-chip"><div class="badge-icon" aria-hidden="true">📊</div><div class="badge-name">Score 600+</div></div>
+              <div class="badge-chip"><div class="badge-icon" aria-hidden="true">🔐</div><div class="badge-name">Tax Hero</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Challenge -->
+        <div class="card challenge-card" aria-labelledby="challenge-heading">
+          <div class="card-inner">
+            <div class="card-title" id="challenge-heading">Daily Challenges</div>
+            <div class="streak-row" aria-label="Current streak: 14 days">
+              <div class="streak-fire" aria-hidden="true">🔥</div>
+              <div>
+                <div class="streak-count">14</div>
+                <div class="streak-label">day streak</div>
+              </div>
+              <div class="streak-best">
+                <div>Personal best</div>
+                <span>22 days</span>
+              </div>
+            </div>
+            <div class="challenge-item" role="article" aria-label="Challenge: Link a new account — 50 XP — completed">
+              <div class="challenge-check done" aria-label="Completed" aria-hidden="true">✓</div>
+              <div>
+                <div class="challenge-text">Link a new account to WealthUp</div>
+                <div class="challenge-xp">+50 XP earned</div>
+              </div>
+            </div>
+            <div class="challenge-item" role="article" aria-label="Challenge: Review tax strategy — 75 XP — pending">
+              <div class="challenge-check" aria-label="Pending" aria-hidden="true"></div>
+              <div>
+                <div class="challenge-text">Review 1 tax strategy in the Tax Hub</div>
+                <div class="challenge-xp">+75 XP available</div>
+              </div>
+            </div>
+            <div class="challenge-item" role="article" aria-label="Challenge: Add income pillar — 100 XP — pending">
+              <div class="challenge-check" aria-label="Pending" aria-hidden="true"></div>
+              <div>
+                <div class="challenge-text">Add a new income pillar source</div>
+                <div class="challenge-xp">+100 XP available</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card activity-card" aria-labelledby="activity-heading">
+          <div class="card-inner">
+            <div class="card-title" id="activity-heading">Recent Activity</div>
+            <div class="card-subtitle">Last 7 days</div>
+            <div class="activity-list" role="list">
+              <div class="activity-item" role="listitem">
+                <div class="activity-icon" style="background:rgba(0,214,143,0.1)" aria-hidden="true">💼</div>
+                <div class="activity-body">
+                  <div class="activity-name">Salary Deposit</div>
+                  <div class="activity-date">Today, 6:00 AM</div>
+                </div>
+                <div class="activity-amount" style="color:var(--emerald)" aria-label="Plus $6,250">+$6,250</div>
+              </div>
+              <div class="activity-item" role="listitem">
+                <div class="activity-icon" style="background:rgba(255,77,106,0.1)" aria-hidden="true">🏠</div>
+                <div class="activity-body">
+                  <div class="activity-name">Rent Payment</div>
+                  <div class="activity-date">Mar 1</div>
+                </div>
+                <div class="activity-amount" style="color:var(--red)" aria-label="Minus $1,850">−$1,850</div>
+              </div>
+              <div class="activity-item" role="listitem">
+                <div class="activity-icon" style="background:rgba(77,166,255,0.1)" aria-hidden="true">📈</div>
+                <div class="activity-body">
+                  <div class="activity-name">ETF Dividend</div>
+                  <div class="activity-date">Feb 28</div>
+                </div>
+                <div class="activity-amount" style="color:var(--blue)" aria-label="Plus $284">+$284</div>
+              </div>
+              <div class="activity-item" role="listitem">
+                <div class="activity-icon" style="background:rgba(167,139,250,0.1)" aria-hidden="true">⚡</div>
+                <div class="activity-body">
+                  <div class="activity-name">DeFi Yield Claimed</div>
+                  <div class="activity-date">Feb 27</div>
+                </div>
+                <div class="activity-amount" style="color:var(--purple)" aria-label="Plus $92">+$92</div>
+              </div>
+              <div class="activity-item" role="listitem">
+                <div class="activity-icon" style="background:rgba(245,197,66,0.1)" aria-hidden="true">🎯</div>
+                <div class="activity-body">
+                  <div class="activity-name">401(k) Contribution</div>
+                  <div class="activity-date">Feb 26</div>
+                </div>
+                <div class="activity-amount" style="color:var(--gold)" aria-label="$875 contributed">$875</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /content -->
+  </main>
+
+</div><!-- /shell -->
+
+<!-- Design Label -->
+<div class="design-label" aria-hidden="true">
+  Design <strong>01 / 10</strong> — Deep Space Glassmorphism
+</div>
+
+</body>
+</html>

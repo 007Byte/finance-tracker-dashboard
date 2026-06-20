@@ -1,0 +1,5 @@
+{
+  "name": "Finance Tracker Dashboard",
+  "description": "A custom GUI for a Google Sheet finance tracking system.",
+  "requestFramePermissions": []
+}

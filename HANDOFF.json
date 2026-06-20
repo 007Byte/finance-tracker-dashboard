@@ -1,0 +1,627 @@
+{
+  "_meta": {
+    "document": "WealthUp Developer Handoff",
+    "version": "1.0.0",
+    "generated": "2026-03-05",
+    "last_phase_completed": "Phase 8 — Financial Planning Tools",
+    "typescript_errors": 0,
+    "total_phases": 8,
+    "phases_complete": 8,
+    "purpose": "Complete context document for the next developer joining the WealthUp project. Read top to bottom before writing any code."
+  },
+
+  "product": {
+    "name": "WealthUp",
+    "tagline": "Gamified wealth management for every family",
+    "vision": "Give every family — from a first-generation saver to a mid-sized business owner — access to the same financial intelligence used by institutional investors.",
+    "inspiration": "Rich Dad Poor Dad",
+    "status": "All 8 build phases complete. Pre-production hardening and backend integration pending.",
+    "key_features": [
+      "Wealth Score (0–850, like a credit score but for building wealth)",
+      "Income Pillars (animated visual tracker of income stream diversification)",
+      "Mortgage Payoff Accelerator (PMT amortization engine, extra-payment simulation)",
+      "Debt Payoff Planner (avalanche/snowball engine, flame urgency system)",
+      "Tax Strategy Hub (tax-advantaged vehicles, entity structures, asset protection)",
+      "Crypto & Digital Assets (wallet tracking, DeFi yield, tax reporting)",
+      "Community Hub (tier-filtered trending strategies, real user outcomes)",
+      "Tier-Based Investment Intelligence (Top-10 investments per wealth tier, 50 seeded)",
+      "Avatar & Identity System (Fortnite-style cosmetics tied to financial milestones)",
+      "Family Profiles (Single, Couple, Family, Multi-Gen, Kids, Grandparents)",
+      "AI Wealth Coach (Claude claude-sonnet-4-5-20250929 via @anthropic-ai/sdk)",
+      "Sharing System (Wealth Cards PNG export, referral hub, achievement sharing)"
+    ]
+  },
+
+  "tech_stack": {
+    "frontend": {
+      "framework": "React 19",
+      "language": "TypeScript (strict mode)",
+      "styling": "Tailwind CSS v4",
+      "build_tool": "Vite 6",
+      "charts": ["Recharts", "D3", "D3-Sankey"],
+      "animation": "Motion (Framer Motion v12) — import from 'motion/react'",
+      "icons": "Lucide React",
+      "state_management": "React Context + useState/useReducer (no Redux)",
+      "routing": "Tab-based in App.tsx (no React Router)"
+    },
+    "backend": {
+      "server": "Express.js",
+      "database": "better-sqlite3 (local SQLite)",
+      "auth": "JWT (short expiry) + refresh token pattern",
+      "encryption": "AES-256 for data at rest",
+      "ai_sdk": "@anthropic-ai/sdk",
+      "entry_point": "server/index.ts"
+    },
+    "ai": {
+      "default_model": "claude-sonnet-4-5-20250929",
+      "complex_tasks_model": "claude-opus-4-5-20251101",
+      "config": "VITE_CLAUDE_MODEL env var — never hardcode",
+      "api_key": "VITE_ANTHROPIC_API_KEY env var — never hardcode",
+      "deployment_tiers": ["demo_mock", "direct_sdk_dev", "server_proxy_production"]
+    },
+    "planned_but_not_installed": [
+      "Supabase (cloud DB + auth + row-level security)",
+      "Plaid API (bank/investment account linking)",
+      "Alchemy or Moralis (blockchain wallet data)",
+      "Clerk or Supabase Auth (JWT + biometric + MFA)"
+    ]
+  },
+
+  "environment": {
+    "required_env_vars": {
+      "VITE_ANTHROPIC_API_KEY": "Anthropic API key for AI coach features",
+      "VITE_CLAUDE_MODEL": "claude-sonnet-4-5-20250929 (default) or claude-opus-4-5-20251101",
+      "JWT_SECRET": "Secret for signing JWT tokens",
+      "ENCRYPTION_KEY": "AES-256 key for data at rest encryption"
+    },
+    "dev_commands": {
+      "start_frontend": "npm run dev",
+      "start_backend": "npm run server",
+      "type_check": "node node_modules/typescript/bin/tsc --noEmit --project tsconfig.json",
+      "build": "npm run build",
+      "lint": "npm run lint",
+      "security_scan": "npm run security:scan"
+    },
+    "notes": [
+      "npm registry is sandboxed — use 'node node_modules/typescript/bin/tsc' not 'npx tsc'",
+      "package.json has type: module — generator scripts must use .cjs extension",
+      "vite build may fail in Linux arm64 sandbox due to esbuild platform mismatch; run on macOS"
+    ]
+  },
+
+  "project_structure": {
+    "root_files": {
+      "CLAUDE.md": "Single source of truth for the project — read before writing any code",
+      "HANDOFF.json": "This file",
+      "package.json": "Dependencies + scripts",
+      "tsconfig.json": "TypeScript config (no strict: true, but strict patterns enforced by convention)",
+      "vite.config.ts": "Vite build config"
+    },
+    "src": {
+      "App.tsx": "Main app shell — tab routing via KNOWN_TABS + renderMain() switch. Add new screens here.",
+      "main.tsx": "React entry point",
+      "index.css": "Global styles",
+      "auth/": {
+        "AuthContext.tsx": "Auth state, JWT handling, setup/login flow",
+        "useAuth.ts": "Hook to consume AuthContext",
+        "LoginScreen.tsx": "PIN login UI",
+        "SetupScreen.tsx": "First-run profile setup"
+      },
+      "context/": {
+        "PrivacyContext.tsx": "Privacy Mode toggle (blurs sensitive numbers)",
+        "ProfileContext.tsx": "Active household profile, permissions (isJunior, isGrandparent)"
+      },
+      "components/": {
+        "ui/Card.tsx": "Shared Card component + cn() utility — use in every component",
+        "Sidebar.tsx": "Navigation — add new nav items here when adding screens",
+        "Header.tsx": "Top bar with Privacy Mode toggle",
+        "Dashboard.tsx": "Main overview (real 2025 data from v3.0 spreadsheet)",
+        "Transactions.tsx": "Transaction list (41 real entries, dual USD/PHP)",
+        "Budgets.tsx": "Budget tracking",
+        "WealthManagement.tsx": "Portfolio view",
+        "Goals.tsx": "Goal tracking",
+        "CustomerAnalysis.tsx": "Service CRM (15 client records, appointment model)",
+        "Analytics.tsx": "Sankey flow (real 2025 income/expense flows)",
+        "AnnualFinancialOverview.tsx": "Full 2025 P&L, quarterly breakdown, CC tracker",
+        "profiles/": "ProfileManager, FamilyDashboard, JuniorDashboard, GrandparentDashboard",
+        "wealthscore/": "WealthScoreScreen, ScoreCard, ScoreBreakdown, IncomePillars, ScoreHistory, FamilyScore, RiskPanel",
+        "tax/": "TaxHubScreen, TaxVehicleDashboard, TaxEfficiencyScore, EntityAdvisor, BeneficiaryAudit, TaxCalendar, YearEndOptimizer",
+        "crypto/": "CryptoScreen, CryptoDashboard, AddWalletModal, CostBasisTracker, CryptoTaxReport",
+        "gamification/": "GamificationScreen, XpProgressBar, LevelUpModal, BadgeGallery, DailyChallenge",
+        "avatar/": "AvatarScreen, AvatarComposer, CharacterSelect, Wardrobe, WealthCoinsStore",
+        "community/": "CommunityHub, StrategyCard, TrendingFeed, TierView, ShareStrategyModal, ActionPlan, ChallengesHub",
+        "investments/": "IntelligenceDashboard, InvestmentCard, InvestmentTracker, Disclaimer",
+        "aicoach/": "CoachScreen, CoachChat (floating FAB), useAiNudges hook",
+        "sharing/": "SharingScreen, WealthCard (Canvas PNG export), ScoreShareModal, AchievementShare, ReferralHub",
+        "mortgage/": "MortgagePlanner (PMT engine, AreaChart, paginated table)",
+        "pillars/": "FinancialPillars (animated SVG temple, stability scoring)",
+        "debt/": "DebtPayoffPlanner (flame urgency, avalanche/snowball simulation)"
+      },
+      "config/": {
+        "tierInvestments.ts": "50 seeded investments (10 per wealth tier)",
+        "aiPrompts.ts": "System prompt builder, nudge prompts, quick prompts",
+        "communitySeeds.ts": "30 community strategies + 5 challenges"
+      },
+      "utils/": {
+        "wealthScore.ts": "Wealth Score formula (0–850)",
+        "matchScore.ts": "Investment match scoring (0–100, 5 factors)",
+        "xpEngine.ts": "XP award logic",
+        "badges.ts": "Badge definitions and unlock logic",
+        "avatarTiers.ts": "Avatar tier definitions"
+      },
+      "hooks/": {
+        "useGamification.ts": "XP + badges context hook",
+        "useAiNudges.ts": "Proactive nudge detection (score drop, tax deadline, streak risk)"
+      },
+      "services/": {
+        "aiCoach.ts": "3-tier AI architecture: demo mock / direct SDK / production proxy"
+      },
+      "types/": {
+        "index.ts": "All shared TypeScript interfaces and types"
+      }
+    },
+    "server/": {
+      "index.ts": "Express server entry point",
+      "auth/": "authRoutes.ts — login, PIN verify, JWT issue/refresh",
+      "wealthscore/": "pillarRoutes.ts",
+      "tax/": "taxRoutes.ts",
+      "crypto/": "cryptoRoutes.ts",
+      "gamification/": "xpRoutes.ts",
+      "investments/": "investmentRoutes.ts",
+      "aicoach/": "coachRoutes.ts (server-side proxy to Anthropic API)",
+      "db/": "schema.ts + migrations (001_initial.sql, 002_ai_sharing.sql)"
+    },
+    "docs/": {
+      "CLAUDE.md": "MOVED TO ROOT — single source of truth",
+      "phases/": "phase-0-security.md through phase-7-ai-sharing.md — detailed spec per phase",
+      "phase-reports/": "WealthUp_Phase0 through WealthUp_Phase8 .docx build reports",
+      "security/": "SECURITY_PLAYBOOK.md, SAST reports",
+      "decisions/": "Architecture Decision Records (ADRs)"
+    }
+  },
+
+  "phases": {
+    "phase_0": {
+      "name": "Security Architecture",
+      "status": "COMPLETE",
+      "sast": "SIGNED OFF",
+      "key_deliverables": [
+        "Auth gate (SetupScreen + LoginScreen)",
+        "SQLite schema with AES-256 encryption",
+        "JWT tokens (short expiry + refresh pattern)",
+        "Privacy Mode context (blurs sensitive numbers)",
+        "In-memory rate limiter (pre-production: upgrade to Redis — M-2)"
+      ]
+    },
+    "phase_1": {
+      "name": "Household Profiles",
+      "status": "COMPLETE",
+      "sast": "SIGNED OFF",
+      "key_deliverables": [
+        "ProfileContext with 7 household types",
+        "Profile switcher in sidebar",
+        "JuniorDashboard (under-18 restricted view)",
+        "GrandparentDashboard (estate planning focused)",
+        "FamilyDashboard (joint scores + 529 tracking)"
+      ]
+    },
+    "phase_2": {
+      "name": "Wealth Score Engine",
+      "status": "COMPLETE",
+      "sast": "PENDING",
+      "key_deliverables": [
+        "wealthScore.ts — formula implementation",
+        "WealthScoreScreen (default landing page)",
+        "ScoreCard, ScoreBreakdown, IncomePillars, ScoreHistory",
+        "FamilyScore (joint + individual scores)",
+        "RiskPanel"
+      ],
+      "formula": {
+        "total": "0–850 points",
+        "components": {
+          "income_diversification": "0.25 weight",
+          "savings_rate": "0.20 weight",
+          "emergency_fund": "0.15 weight",
+          "debt_to_income": "0.15 weight",
+          "investment_activity": "0.15 weight",
+          "tax_efficiency": "0.10 weight"
+        },
+        "tiers": {
+          "0-199": "Red — Starter",
+          "200-399": "Bronze — Builder",
+          "400-549": "Silver — Investor",
+          "550-699": "Gold — Wealth Creator",
+          "700-799": "Platinum — Elite",
+          "800-850": "Diamond — Legacy"
+        }
+      }
+    },
+    "phase_3": {
+      "name": "Tax Hub + Crypto",
+      "status": "COMPLETE",
+      "sast": "PENDING",
+      "key_deliverables": [
+        "TaxHubScreen with 6 sub-components",
+        "EntityAdvisor (LLC, S-Corp, etc.)",
+        "TaxCalendar + YearEndOptimizer",
+        "CryptoDashboard (read-only wallet addresses — NEVER store private keys)",
+        "CostBasisTracker + CryptoTaxReport"
+      ]
+    },
+    "phase_4": {
+      "name": "Gamification + Avatars",
+      "status": "COMPLETE",
+      "sast": "PENDING",
+      "key_deliverables": [
+        "xpEngine.ts — XP award logic for all user actions",
+        "badges.ts — badge definitions and unlock conditions",
+        "GamificationScreen with DailyChallenge",
+        "AvatarScreen — CharacterSelect, Wardrobe, WealthCoinsStore",
+        "WealthCoins: 1 coin per 10 XP"
+      ],
+      "xp_sources": {
+        "connect_account": 50,
+        "add_income_pillar": 100,
+        "hit_savings_goal": 150,
+        "improve_wealth_score": "25 per point",
+        "daily_checkin": "10/day (x2 after 7 days, x3 after 30)",
+        "complete_tax_action": 75,
+        "add_crypto_wallet": 50,
+        "share_strategy": 100,
+        "strategy_adopted": "25 per adoption"
+      }
+    },
+    "phase_5": {
+      "name": "Community Hub",
+      "status": "COMPLETE",
+      "sast": "PENDING",
+      "key_deliverables": [
+        "communitySeeds.ts — 30 strategies + 5 challenges",
+        "TrendingFeed with tier filtering",
+        "ShareStrategyModal (avatar + username only — never real name or financials)",
+        "ActionPlan per strategy",
+        "ChallengesHub"
+      ],
+      "privacy_rules": [
+        "Community identity = avatar + username ONLY",
+        "All insights = aggregated anonymous data",
+        "Users must explicitly opt in to share",
+        "Junior Profiles (under 18) cannot participate"
+      ]
+    },
+    "phase_6": {
+      "name": "Investment Intelligence",
+      "status": "COMPLETE",
+      "sast": "PENDING",
+      "key_deliverables": [
+        "tierInvestments.ts — 50 investments (10 per tier)",
+        "matchScore.ts — 0–100 personalised match score (5 factors)",
+        "IntelligenceDashboard — My Top 10 / One Tier Up / Saved / My Tracker tabs",
+        "InvestmentCard with mandatory legal disclaimer",
+        "InvestmentTracker (I Did This — 3-step flow)",
+        "8 server routes with JWT auth and RLS"
+      ],
+      "legal_note": "WealthUp is NOT a registered investment advisor. All content is financial education framing — never 'you should invest in X'. Disclaimer appears on every card."
+    },
+    "phase_7": {
+      "name": "AI Coach + Sharing",
+      "status": "COMPLETE",
+      "sast": "PENDING",
+      "key_deliverables": [
+        "aiCoach.ts — 3-tier architecture: demo mock / direct SDK / production proxy",
+        "CoachChat — floating FAB (bottom-right on all non-coach tabs)",
+        "CoachScreen — full-screen tab with Chat + Nudges tabs",
+        "useAiNudges — proactive nudge detection (score drop, tax deadline, streak risk)",
+        "WealthCard — Canvas API PNG export (6 tier color sets)",
+        "SharingScreen — 3-tab hub: Wealth Card / Share Progress / Refer Friends",
+        "ReferralHub — deterministic referral code, XP + WealthCoins rewards",
+        "DB migration 002 — AI session history + sharing tables"
+      ],
+      "ai_security": [
+        "No PII in AI prompts — pass aggregated summaries only (scores, tier, pillar count)",
+        "Never pass raw account numbers, transaction details, or financial figures to Claude",
+        "Server-side proxy is the production deployment pattern",
+        "VITE_ANTHROPIC_API_KEY is server-only in production"
+      ]
+    },
+    "phase_8": {
+      "name": "Financial Planning Tools",
+      "status": "COMPLETE",
+      "sast": "PENDING",
+      "key_deliverables": [
+        "MortgagePlanner — PMT amortization, extra-payment accelerator, AreaChart, paginated table",
+        "FinancialPillars — animated SVG temple, stability scoring (0–100), 12 income types",
+        "DebtPayoffPlanner — flame urgency system, avalanche/snowball engine, balance transfer panel",
+        "AnnualFinancialOverview — REWRITTEN with real 2025 P&L data",
+        "Transactions — REWRITTEN with 41 real transactions, dual USD/PHP",
+        "CustomerAnalysis — REWRITTEN as service CRM (not AUM manager)",
+        "Dashboard — UPDATED with real 2025 KPIs",
+        "Analytics — UPDATED with real Sankey flow data"
+      ],
+      "real_data_integrated": {
+        "source": "Version 3.0 Financial Tracking System_Mar_2026.xlsx",
+        "revenue_2025": 49137.56,
+        "expenses_2025": 35491.52,
+        "net_savings_2025": 13646.04,
+        "savings_rate": "27.8%",
+        "income_sources": {
+          "va_monthly_pay": { "annual": 35421, "pct": "72.1%", "type": "government_passive" },
+          "gi_bill": { "annual": 8148, "pct": "16.6%", "type": "government_passive" },
+          "annuity": { "annual": 3060, "pct": "6.2%", "type": "annuity_passive" },
+          "city_of_randolph": { "annual": 2496, "pct": "5.1%", "type": "employment_active" }
+        },
+        "currency": { "primary": "USD", "secondary": "PHP", "rate": "~56-57:1" },
+        "credit_cards": {
+          "chase_freedom_unlimited": { "apr": 28.49, "limit": 16100, "promo_apr": 0, "promo_ends": "Dec 2026" },
+          "navy_federal_flagship": { "apr": 18.0, "limit": 25000 },
+          "capital_one_venture": { "apr": 4.0, "limit": 25000 }
+        }
+      }
+    }
+  },
+
+  "security": {
+    "non_negotiable_rules": [
+      "No hardcoded credentials, API keys, or secrets — ever. Use environment variables.",
+      "All user data must be encrypted at rest — AES-256.",
+      "All API calls use HTTPS / TLS 1.3 — no plain HTTP.",
+      "Zero credential storage — bank/exchange creds go through Plaid or read-only API keys only.",
+      "Row-level security on all database tables — users can only access their own data.",
+      "JWT tokens for all authenticated routes — short expiry, refresh token pattern.",
+      "Input validation on every form and API endpoint — sanitize everything.",
+      "No PII in AI prompts — pass aggregated summaries to Claude, never raw account numbers.",
+      "Crypto private keys NEVER stored — read-only wallet addresses only.",
+      "Children's data (Junior Profiles) gets extra protection — data minimization, parental consent flows."
+    ],
+    "sast_sign_off_status": {
+      "phase_0": "SIGNED OFF",
+      "phase_1": "SIGNED OFF",
+      "phase_2": "PENDING",
+      "phase_3": "PENDING",
+      "phase_4": "PENDING",
+      "phase_5": "PENDING",
+      "phase_6": "PENDING",
+      "phase_7": "PENDING",
+      "phase_8": "PENDING"
+    },
+    "open_medium_findings": [
+      {
+        "id": "M-1",
+        "finding": "Add .strict() to all Zod schemas — reject unknown keys",
+        "phase_found": "Phase 0",
+        "target_fix": "Before production"
+      },
+      {
+        "id": "M-2",
+        "finding": "Replace in-memory rate limiter with Redis-backed solution",
+        "phase_found": "Phase 0",
+        "target_fix": "Phase 6 infra hardening"
+      },
+      {
+        "id": "M-3",
+        "finding": "Migrate PIN hashing from HMAC-SHA256 to Argon2id",
+        "phase_found": "Phase 0",
+        "target_fix": "Pre-launch"
+      }
+    ],
+    "security_playbook": "docs/security/SECURITY_PLAYBOOK.md",
+    "sast_reports_dir": "docs/security/"
+  },
+
+  "ui_standards": {
+    "color_system": {
+      "primary_positive": "#059669 (emerald)",
+      "dark_background": "#0F172A (slate-900)",
+      "danger_loss": "#DC2626 (red)",
+      "warning_tax": "#D97706 (amber)",
+      "info_investment": "#2563EB (blue)",
+      "crypto": "#7C3AED (purple)",
+      "family": "#0D9488 (teal)",
+      "avatar_identity": "#4338CA (indigo)",
+      "community": "#DB2777 (pink)"
+    },
+    "component_rules": [
+      "Always use Card from './ui/Card' for panels",
+      "Always use cn() from './ui/Card' for conditional classnames",
+      "Every component must support dark mode via dark: Tailwind variants",
+      "Mobile-first — must work at 375px, 768px, and 1280px+",
+      "Use motion (Framer Motion v12) for meaningful transitions under 300ms",
+      "Every list/table needs an empty state design",
+      "Every async operation needs a skeleton or spinner",
+      "Every async operation needs an error boundary or error message"
+    ],
+    "typography": {
+      "font": "System sans-serif (Tailwind defaults)",
+      "weights": { "body": 400, "medium": 500, "semibold": 600, "bold": 700 }
+    }
+  },
+
+  "architecture_patterns": {
+    "component_template": {
+      "description": "Always follow this pattern for new components",
+      "structure": [
+        "import { useState } from 'react'",
+        "import { Card, cn } from './ui/Card'",
+        "interface ComponentNameProps { /* always define explicit prop types */ }",
+        "export function ComponentName({ prop }: ComponentNameProps) {",
+        "  // 1. State at the top",
+        "  // 2. Derived values",
+        "  // 3. Event handlers",
+        "  // 4. Return JSX",
+        "}"
+      ]
+    },
+    "data_layer": {
+      "current": "Mock/seed data in component files",
+      "target": "SQLite via custom hooks → Supabase cloud",
+      "pattern": "Create custom hooks (useWealthScore, usePillars, etc.) to abstract data fetching. Never fetch data directly inside JSX."
+    },
+    "file_naming": {
+      "components": "PascalCase.tsx",
+      "hooks": "camelCase.ts prefixed with 'use'",
+      "utils": "camelCase.ts",
+      "types": "types.ts per feature folder"
+    },
+    "state_management": {
+      "local": "useState / useReducer",
+      "shared": "React Context (create in src/context/)",
+      "server_future": "TanStack Query"
+    },
+    "adding_new_screen": {
+      "steps": [
+        "1. Create component in src/components/{feature}/ScreenName.tsx",
+        "2. Add import to src/App.tsx",
+        "3. Add tab label to KNOWN_TABS array in App.tsx",
+        "4. Add case to renderMain() switch in App.tsx",
+        "5. Add nav item to MAIN_NAV or WEALTHUP_NAV in src/components/Sidebar.tsx",
+        "6. Import Lucide icon in Sidebar.tsx",
+        "7. Run TypeScript check: node node_modules/typescript/bin/tsc --noEmit"
+      ]
+    },
+    "react_19_key_prop_pattern": {
+      "problem": "In React 19 TypeScript types, passing key= directly to a custom component whose props interface doesn't declare it triggers TS2322",
+      "wrong": "{list.map(item => <MyComponent key={item.id} {...props} />)}",
+      "correct": "{list.map(item => (<motion.div key={item.id} ...><MyComponent {...props} /></motion.div>))}",
+      "reference_file": "src/components/pillars/FinancialPillars.tsx and src/components/debt/DebtPayoffPlanner.tsx"
+    }
+  },
+
+  "pre_production_checklist": {
+    "security": [
+      "[ ] Run CybersecurityAgent SAST on Phases 2–8 (all pending)",
+      "[ ] Fix M-1: Add .strict() to all Zod schemas",
+      "[ ] Fix M-2: Replace in-memory rate limiter with Redis",
+      "[ ] Fix M-3: Migrate PIN hashing to Argon2id",
+      "[ ] Full application pentest (PT-1 through PT-3 + AI Security + Full Pentest)",
+      "[ ] Legal review of Debt Planner balance transfer recommendations",
+      "[ ] Legal review of Investment Intelligence disclaimer language"
+    ],
+    "backend_integration_phase_8": [
+      "[ ] Create user_mortgage_scenarios table; add GET/POST/DELETE /api/mortgage/:profileId",
+      "[ ] Wire FinancialPillars to existing pillarRoutes (Phase 2); replace useState seed with usePillars()",
+      "[ ] Create user_debts table; add GET/POST/PATCH/DELETE /api/debts with APR validation and RLS",
+      "[ ] Connect Income Pillars add-pillar action to xpRoutes (award 100 XP per new pillar)"
+    ],
+    "infrastructure": [
+      "[ ] Integrate Supabase (cloud DB + auth + RLS)",
+      "[ ] Integrate Plaid API (bank/investment account linking)",
+      "[ ] Integrate Alchemy or Moralis (blockchain wallet data)",
+      "[ ] Migrate auth to Clerk or Supabase Auth (JWT + biometric + MFA)",
+      "[ ] Move VITE_ANTHROPIC_API_KEY to server-side only in production",
+      "[ ] Redis for session management and rate limiting",
+      "[ ] SOC 2 compliance audit"
+    ],
+    "data": [
+      "[ ] Replace all seed/mock data with live database reads",
+      "[ ] Build real income pillar connection to Wealth Score engine",
+      "[ ] Wire CustomerAnalysis to a real CRM data source",
+      "[ ] PII scanning on AI coach notes field before production"
+    ],
+    "testing": [
+      "[ ] Install Vitest + React Testing Library",
+      "[ ] Write unit tests for wealthScore.ts formula",
+      "[ ] Write unit tests for matchScore.ts",
+      "[ ] Write unit tests for MortgagePlanner amortization engine",
+      "[ ] Write unit tests for DebtPayoffPlanner simulation engine",
+      "[ ] Write component tests for all 8-phase screens",
+      "[ ] Accessibility audit (WCAG 2.1 AA)"
+    ],
+    "enhancements_planned": [
+      "Mortgage Planner: lump-sum extra payment support (annual bonus, tax refund scenario)",
+      "Mortgage Planner: amortization table CSV export",
+      "Income Pillars: pillar stability score feeds into Wealth Score Income Diversification component",
+      "Debt Planner: debt-free countdown widget + credit score impact estimates",
+      "Debt Planner: promo APR expiry alert (90-day warning)",
+      "Debt Planner: add student loan, auto, medical debt scenarios to seed data",
+      "Community Hub: real aggregate data replacing communitySeeds.ts mock stats",
+      "All Planning Tools: data persistence + cloud sync via Supabase"
+    ]
+  },
+
+  "known_typescript_patterns": {
+    "react_elementtype": {
+      "issue": "React.ElementType requires 'import React' (not just named imports)",
+      "fix": "Change 'import { useState }' to 'import React, { useState }' in files using React.ElementType in prop interfaces",
+      "affected_files_example": ["MortgagePlanner.tsx", "AnnualFinancialOverview.tsx"]
+    },
+    "motion_import": {
+      "correct": "import { motion, AnimatePresence } from 'motion/react'",
+      "wrong": "import { motion } from 'framer-motion'"
+    },
+    "tsconfig_notes": [
+      "moduleResolution: bundler — use .js extensions in imports even for .tsx files",
+      "allowImportingTsExtensions: true",
+      "noEmit: true — TypeScript is type-check only; Vite handles bundling",
+      "No strict: true in tsconfig — but zero-any and explicit types are enforced by convention"
+    ]
+  },
+
+  "data_models": {
+    "wealth_score": {
+      "range": "0–850",
+      "formula": "income_div*0.25 + savings_rate*0.20 + emergency_fund*0.15 + dti*0.15 + investment*0.15 + tax_efficiency*0.10"
+    },
+    "household_profile_types": [
+      "Single", "Couple", "Family", "Multi-Gen", "Business Owner", "Kids (< 18)", "Young Adult (18–25)"
+    ],
+    "xp_levels": [
+      { "level": 1, "name": "Starter", "min_xp": 0 },
+      { "level": 2, "name": "Builder", "min_xp": 500 },
+      { "level": 3, "name": "Climber", "min_xp": 1500 },
+      { "level": 4, "name": "Investor", "min_xp": 3500 },
+      { "level": 5, "name": "Wealth Creator", "min_xp": 7500 },
+      { "level": 6, "name": "Elite", "min_xp": 15000 },
+      { "level": 7, "name": "Diamond", "min_xp": 30000 }
+    ],
+    "debt_urgency_levels": {
+      "critical": { "apr_threshold": ">=22%", "flames": 3, "label": "BLEEDING MONEY" },
+      "high": { "apr_threshold": "15-21.9%", "flames": 2, "label": "PAY ASAP" },
+      "medium": { "apr_threshold": "8-14.9%", "flames": 1, "label": "NEXT PRIORITY" },
+      "low": { "apr_threshold": "<8%", "flames": 0, "label": "MINIMUM IS FINE" }
+    },
+    "income_pillar_stability_scores": {
+      "0_pillars": 0,
+      "1_pillar": 12,
+      "2_pillars": 30,
+      "3_pillars": 55,
+      "4_pillars": 75,
+      "5_pillars": 88,
+      "6_plus_pillars": 100
+    }
+  },
+
+  "agent_roles": {
+    "description": "When spawning sub-agents for large tasks, use these role definitions",
+    "architect": "Read CLAUDE.md and phase spec, then write a detailed implementation plan. Do not write code yet.",
+    "builder": "Read CLAUDE.md, phase spec, and architect plan. Build only the component listed. Follow all standards.",
+    "cybersecurity_agent": "Read CLAUDE.md and docs/security/SECURITY_PLAYBOOK.md. Run the full SAST checklist on all new/modified files. Issue a Security Sign-Off or Security Block. Write report to docs/security/SAST_REPORT_PHASE{N}_{NAME}.md. Do not write production code.",
+    "test_writer": "Read the component file. Write comprehensive Vitest + RTL tests. Cover happy path, edge cases, and accessibility.",
+    "integrator": "Read App.tsx and Sidebar.tsx. Wire up the new component following existing patterns.",
+    "debugger": "Run npm run build and npm run lint. Fix every error. Do not change logic, only fix errors."
+  },
+
+  "important_files_to_read_first": [
+    "CLAUDE.md — project constitution, read before anything else",
+    "src/App.tsx — understand tab routing and what's already wired",
+    "src/components/Sidebar.tsx — understand nav structure",
+    "src/types/index.ts — all shared interfaces",
+    "docs/phases/ — detailed spec for any phase you're continuing",
+    "docs/security/SECURITY_PLAYBOOK.md — before any security-related work"
+  ],
+
+  "do_not_do": [
+    "Never hardcode API keys or secrets",
+    "Never store crypto private keys",
+    "Never put PII in AI prompts",
+    "Never use 'any' TypeScript types",
+    "Never use import { motion } from 'framer-motion' — use 'motion/react'",
+    "Never use .js extensions for absolute imports from node_modules",
+    "Never use npx tsc in sandbox — use 'node node_modules/typescript/bin/tsc --noEmit'",
+    "Never move to the next phase until the current phase passes build and lint checks",
+    "Never let Junior Profile (under 18) data participate in community features",
+    "Never surface individual user data in community — aggregated anonymous only",
+    "Never use tables as dividers in docx — use paragraph border instead",
+    "Never use WidthType.PERCENTAGE in docx tables — use WidthType.DXA",
+    "Never use ShadingType.SOLID in docx cells — use ShadingType.CLEAR"
+  ]
+}

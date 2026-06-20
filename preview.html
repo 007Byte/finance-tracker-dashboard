@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WealthUp — Live Preview</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          emerald: { 50:'#ecfdf5',100:'#d1fae5',400:'#34d399',500:'#10b981',600:'#059669',700:'#047857' },
+        }
+      }
+    }
+  }
+</script>
+<script src="https://unpkg.com/recharts@2.12.0/umd/Recharts.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  @keyframes countUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes scoreArc { from { stroke-dashoffset: 440; } to { stroke-dashoffset: var(--target); } }
+  @keyframes pillarGrow { from { transform: scaleY(0); transform-origin: bottom; } to { transform: scaleY(1); transform-origin: bottom; } }
+  @keyframes fadeSlide { from { opacity:0; transform:translateX(-12px); } to { opacity:1; transform:translateX(0); } }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.5; } }
+  .anim-count { animation: countUp 0.6s ease both; }
+  .anim-slide { animation: fadeSlide 0.4s ease both; }
+  .pillar { animation: pillarGrow 0.8s cubic-bezier(0.34,1.56,0.64,1) both; }
+</style>
+</head>
+<body class="bg-slate-900 text-slate-100">
+
+<!-- ── LAYOUT ──────────────────────────────────────────────────────────── -->
+<div class="flex h-screen overflow-hidden">
+
+  <!-- SIDEBAR -->
+  <aside class="w-64 flex-shrink-0 bg-slate-950 border-r border-slate-800 flex flex-col p-5">
+    <!-- Logo -->
+    <div class="flex items-center gap-3 mb-10 px-1">
+      <div class="w-9 h-9 bg-emerald-600 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-900">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <div>
+        <span class="font-bold text-lg text-white tracking-tight">WealthUp</span>
+        <div class="text-xs text-emerald-500 font-medium -mt-0.5">Gold Tier ✦</div>
+      </div>
+    </div>
+
+    <!-- Profile switcher -->
+    <div class="mb-6 bg-slate-900 rounded-xl p-3 flex items-center gap-3 cursor-pointer hover:bg-slate-800 transition-colors">
+      <div class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold text-sm shadow">M</div>
+      <div class="flex-1 min-w-0">
+        <div class="text-sm font-semibold text-white truncate">Marcus Johnson</div>
+        <div class="text-xs text-slate-400">Wealth Creator · Lvl 5</div>
+      </div>
+      <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+    </div>
+
+    <!-- Nav -->
+    <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3 px-1">Menu</div>
+    <nav class="space-y-1 flex-1">
+      <button onclick="showTab('score')" id="nav-score" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-emerald-600 text-white shadow shadow-emerald-900 transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        Wealth Score
+      </button>
+      <button onclick="showTab('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Dashboard
+      </button>
+      <button onclick="showTab('community')" id="nav-community" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        Community
+      </button>
+      <button onclick="showTab('tax')" id="nav-tax" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+        Tax Strategy
+      </button>
+      <button onclick="showTab('crypto')" id="nav-crypto" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        Crypto Assets
+      </button>
+      <button onclick="showTab('invest')" id="nav-invest" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+        Investments
+      </button>
+      <button onclick="showTab('avatar')" id="nav-avatar" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        My Avatar
+      </button>
+    </nav>
+
+    <!-- XP Bar -->
+    <div class="mt-4 bg-slate-900 rounded-xl p-3">
+      <div class="flex justify-between text-xs mb-2">
+        <span class="text-slate-400 font-medium">Wealth Creator · Lvl 5</span>
+        <span class="text-emerald-400 font-semibold">8,240 XP</span>
+      </div>
+      <div class="w-full bg-slate-800 rounded-full h-1.5">
+        <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-1.5 rounded-full" style="width:55%"></div>
+      </div>
+      <div class="text-xs text-slate-500 mt-1.5">6,760 XP to Elite</div>
+    </div>
+
+    <!-- Bottom nav -->
+    <div class="mt-4 pt-4 border-t border-slate-800">
+      <button class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-slate-500 hover:text-white hover:bg-slate-900 transition-all">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        Settings
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="flex-1 flex flex-col overflow-hidden">
+
+    <!-- HEADER -->
+    <header class="bg-slate-950 border-b border-slate-800 px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="text-slate-400 text-sm" id="header-title">Wealth Score</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <!-- Privacy mode toggle -->
+        <button onclick="togglePrivacy()" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs font-medium text-slate-400 hover:text-white hover:border-slate-600 transition-all flex items-center gap-1.5" id="privacy-btn">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+          Privacy
+        </button>
+        <!-- WealthCoins -->
+        <div class="flex items-center gap-1.5 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-1.5">
+          <span class="text-amber-400 text-xs font-bold">⚡</span>
+          <span class="text-amber-400 text-xs font-bold privacy-mask">824 WC</span>
+        </div>
+        <!-- Notifications -->
+        <button class="relative p-2 rounded-lg hover:bg-slate-900 transition-colors">
+          <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-emerald-500 rounded-full"></span>
+        </button>
+        <!-- Avatar -->
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-sm font-bold cursor-pointer">M</div>
+      </div>
+    </header>
+
+    <!-- CONTENT AREA -->
+    <main class="flex-1 overflow-y-auto" id="main-content">
+
+      <!-- ── WEALTH SCORE TAB ─────────────────────────────────────── -->
+      <div id="tab-score" class="tab-content p-6 max-w-6xl mx-auto space-y-6">
+
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-2xl font-bold text-white">Wealth Score</h1>
+            <p class="text-sm text-slate-400 mt-0.5">Your financial health at a glance</p>
+          </div>
+          <div class="flex gap-2">
+            <button class="px-4 py-2 bg-slate-900 border border-slate-700 text-slate-300 rounded-xl text-sm font-medium hover:bg-slate-800 transition-colors">Share Card</button>
+            <button class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-sm font-medium hover:bg-emerald-700 transition-colors shadow shadow-emerald-900">Add Pillar +</button>
+          </div>
+        </div>
+
+        <!-- Score + Pillars row -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+          <!-- Score Card -->
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 flex flex-col items-center relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-b from-emerald-900/10 to-transparent pointer-events-none"></div>
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4">Wealth Score</div>
+            <!-- SVG Arc Dial -->
+            <svg viewBox="0 0 140 80" class="w-48 h-28">
+              <path d="M 15 75 A 55 55 0 0 1 125 75" fill="none" stroke="#1e293b" stroke-width="10" stroke-linecap="round"/>
+              <path d="M 15 75 A 55 55 0 0 1 125 75" fill="none" stroke="url(#scoreGrad)" stroke-width="10" stroke-linecap="round"
+                stroke-dasharray="173" stroke-dashoffset="46" style="transition:stroke-dashoffset 1.5s ease"/>
+              <defs>
+                <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#DC2626"/>
+                  <stop offset="35%" stop-color="#D97706"/>
+                  <stop offset="65%" stop-color="#059669"/>
+                  <stop offset="100%" stop-color="#7C3AED"/>
+                </linearGradient>
+              </defs>
+              <text x="70" y="68" text-anchor="middle" class="privacy-mask" fill="white" font-size="22" font-weight="bold" font-family="system-ui">634</text>
+              <text x="70" y="78" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="system-ui">out of 850</text>
+            </svg>
+            <div class="mt-1 px-4 py-1.5 bg-amber-500/10 border border-amber-500/20 rounded-full">
+              <span class="text-amber-400 text-sm font-bold">🥇 Gold — Wealth Creator</span>
+            </div>
+            <div class="mt-3 text-xs text-slate-400">66 points to Platinum</div>
+            <div class="mt-3 w-full bg-slate-800 rounded-full h-1.5">
+              <div class="bg-gradient-to-r from-amber-500 to-yellow-400 h-1.5 rounded-full" style="width:75%"></div>
+            </div>
+            <div class="mt-4 flex items-center gap-1.5 text-emerald-400 text-xs font-medium">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+              +28 points this month
+            </div>
+          </div>
+
+          <!-- Income Pillars -->
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <div class="font-semibold text-white text-sm">Income Pillars</div>
+                <div class="text-xs text-slate-400 mt-0.5">4 active streams</div>
+              </div>
+              <span class="px-2.5 py-1 bg-emerald-500/10 text-emerald-400 text-xs font-bold rounded-full border border-emerald-500/20">Pillar Master 🏆</span>
+            </div>
+            <!-- Pillar chart -->
+            <div class="flex items-end justify-around gap-2 h-28 mb-3">
+              <div class="flex flex-col items-center gap-1 flex-1">
+                <div class="w-full bg-blue-500 rounded-t-lg pillar privacy-mask" style="height:100%; animation-delay:0s" title="Employment $8,200/mo"></div>
+                <span class="text-[9px] text-slate-500 truncate w-full text-center">Job</span>
+              </div>
+              <div class="flex flex-col items-center gap-1 flex-1">
+                <div class="w-full bg-emerald-500 rounded-t-lg pillar privacy-mask" style="height:45%; animation-delay:0.1s" title="Dividends $3,700/mo"></div>
+                <span class="text-[9px] text-slate-500 truncate w-full text-center">Divs</span>
+              </div>
+              <div class="flex flex-col items-center gap-1 flex-1">
+                <div class="w-full bg-teal-500 rounded-t-lg pillar privacy-mask" style="height:25%; animation-delay:0.2s" title="Rental $2,100/mo"></div>
+                <span class="text-[9px] text-slate-500 truncate w-full text-center">Rental</span>
+              </div>
+              <div class="flex flex-col items-center gap-1 flex-1">
+                <div class="w-full bg-purple-500 rounded-t-lg pillar privacy-mask" style="height:12%; animation-delay:0.3s" title="Crypto Yield $980/mo"></div>
+                <span class="text-[9px] text-slate-500 truncate w-full text-center">Crypto</span>
+              </div>
+              <div class="flex flex-col items-center gap-1 flex-1 opacity-30">
+                <div class="w-full border-2 border-dashed border-slate-700 rounded-t-lg" style="height:30%"></div>
+                <span class="text-[9px] text-slate-600 text-center">+Add</span>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-slate-800 flex justify-between text-xs">
+              <span class="text-slate-400">Freedom Number</span>
+              <span class="text-emerald-400 font-bold privacy-mask">76% 🔥</span>
+            </div>
+          </div>
+
+          <!-- Score Breakdown -->
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6">
+            <div class="font-semibold text-white text-sm mb-4">Score Breakdown</div>
+            <div class="space-y-3">
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-slate-400 w-28 shrink-0">Income Diversity</span>
+                <div class="flex-1 bg-slate-800 rounded-full h-2"><div class="bg-emerald-500 h-2 rounded-full" style="width:82%"></div></div>
+                <span class="text-xs text-emerald-400 font-bold w-8 text-right privacy-mask">174</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-slate-400 w-28 shrink-0">Savings Rate</span>
+                <div class="flex-1 bg-slate-800 rounded-full h-2"><div class="bg-blue-500 h-2 rounded-full" style="width:70%"></div></div>
+                <span class="text-xs text-blue-400 font-bold w-8 text-right privacy-mask">119</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-slate-400 w-28 shrink-0">Emergency Fund</span>
+                <div class="flex-1 bg-slate-800 rounded-full h-2"><div class="bg-emerald-500 h-2 rounded-full" style="width:100%"></div></div>
+                <span class="text-xs text-emerald-400 font-bold w-8 text-right privacy-mask">128</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-slate-400 w-28 shrink-0">Debt-to-Income</span>
+                <div class="flex-1 bg-slate-800 rounded-full h-2"><div class="bg-amber-500 h-2 rounded-full" style="width:60%"></div></div>
+                <span class="text-xs text-amber-400 font-bold w-8 text-right privacy-mask">77</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-slate-400 w-28 shrink-0">Investments</span>
+                <div class="flex-1 bg-slate-800 rounded-full h-2"><div class="bg-blue-500 h-2 rounded-full" style="width:75%"></div></div>
+                <span class="text-xs text-blue-400 font-bold w-8 text-right privacy-mask">96</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-slate-400 w-28 shrink-0">Tax Efficiency</span>
+                <div class="flex-1 bg-slate-800 rounded-full h-2"><div class="bg-red-500 h-2 rounded-full" style="width:47%"></div></div>
+                <span class="text-xs text-red-400 font-bold w-8 text-right privacy-mask">40</span>
+              </div>
+            </div>
+            <div class="mt-4 p-3 bg-red-500/10 border border-red-500/20 rounded-xl">
+              <div class="text-xs text-red-400 font-semibold">💡 Max your Roth IRA for +12 pts</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Achievement + Daily Challenge row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Recent Badges -->
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div class="font-semibold text-white text-sm">Recent Achievements</div>
+              <button class="text-xs text-emerald-500 hover:text-emerald-400">View All →</button>
+            </div>
+            <div class="grid grid-cols-4 gap-3">
+              <div class="flex flex-col items-center gap-1.5 p-2 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
+                <span class="text-2xl">🏛️</span>
+                <span class="text-[9px] text-emerald-400 text-center font-medium">4th Pillar</span>
+              </div>
+              <div class="flex flex-col items-center gap-1.5 p-2 bg-amber-500/10 border border-amber-500/20 rounded-xl">
+                <span class="text-2xl">🥇</span>
+                <span class="text-[9px] text-amber-400 text-center font-medium">Gold Tier</span>
+              </div>
+              <div class="flex flex-col items-center gap-1.5 p-2 bg-blue-500/10 border border-blue-500/20 rounded-xl">
+                <span class="text-2xl">🔥</span>
+                <span class="text-[9px] text-blue-400 text-center font-medium">30 Day Streak</span>
+              </div>
+              <div class="flex flex-col items-center gap-1.5 p-2 bg-slate-800/50 border border-slate-700 rounded-xl opacity-40">
+                <span class="text-2xl grayscale">💎</span>
+                <span class="text-[9px] text-slate-500 text-center">Diamond</span>
+              </div>
+            </div>
+          </div>
+          <!-- Daily Challenge -->
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div class="font-semibold text-white text-sm">Today's Challenges</div>
+              <span class="text-xs text-slate-500">Resets in 14h</span>
+            </div>
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-3 p-2.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
+                <div class="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center shrink-0"><svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg></div>
+                <span class="text-xs text-slate-300 flex-1">Review your emergency fund balance</span>
+                <span class="text-xs text-emerald-400 font-bold">+10 XP</span>
+              </div>
+              <div class="flex items-center gap-3 p-2.5 bg-slate-900 border border-slate-700 rounded-xl cursor-pointer hover:border-amber-500/40 transition-colors">
+                <div class="w-5 h-5 rounded-full border-2 border-slate-600 shrink-0"></div>
+                <span class="text-xs text-slate-300 flex-1">Check one tax vehicle you haven't maxed</span>
+                <span class="text-xs text-amber-400 font-bold">+25 XP</span>
+              </div>
+              <div class="flex items-center gap-3 p-2.5 bg-slate-900 border border-slate-700 rounded-xl cursor-pointer hover:border-purple-500/40 transition-colors">
+                <div class="w-5 h-5 rounded-full border-2 border-slate-600 shrink-0"></div>
+                <span class="text-xs text-slate-300 flex-1">Share a strategy with the community</span>
+                <span class="text-xs text-purple-400 font-bold">+50 XP</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── DASHBOARD TAB ────────────────────────────────────────── -->
+      <div id="tab-dashboard" class="tab-content hidden p-6 max-w-6xl mx-auto space-y-6">
+        <h1 class="text-2xl font-bold text-white">Overview</h1>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5">
+            <div class="w-9 h-9 bg-emerald-500/10 rounded-full flex items-center justify-center mb-3"><svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+            <div class="text-xs text-slate-400 mb-1">Net Worth</div>
+            <div class="text-2xl font-bold text-white privacy-mask">$487,320</div>
+            <div class="text-xs text-emerald-400 mt-1">↑ +8.2% YTD</div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5">
+            <div class="w-9 h-9 bg-blue-500/10 rounded-full flex items-center justify-center mb-3"><svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg></div>
+            <div class="text-xs text-slate-400 mb-1">Monthly Income</div>
+            <div class="text-2xl font-bold text-white privacy-mask">$14,980</div>
+            <div class="text-xs text-emerald-400 mt-1">4 pillars</div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5">
+            <div class="w-9 h-9 bg-red-500/10 rounded-full flex items-center justify-center mb-3"><svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg></div>
+            <div class="text-xs text-slate-400 mb-1">Monthly Expenses</div>
+            <div class="text-2xl font-bold text-white privacy-mask">$6,240</div>
+            <div class="text-xs text-red-400 mt-1">↓ -2.1%</div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5">
+            <div class="w-9 h-9 bg-purple-500/10 rounded-full flex items-center justify-center mb-3"><svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div>
+            <div class="text-xs text-slate-400 mb-1">Savings Rate</div>
+            <div class="text-2xl font-bold text-white privacy-mask">58.3%</div>
+            <div class="text-xs text-emerald-400 mt-1">↑ +4.1%</div>
+          </div>
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 flex items-center justify-center h-48">
+          <div class="text-center text-slate-500">
+            <div class="text-4xl mb-2">📊</div>
+            <div class="text-sm">Cash flow charts will render here</div>
+            <div class="text-xs mt-1 text-slate-600">Using Recharts (already installed)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── COMMUNITY TAB ───────────────────────────────────────── -->
+      <div id="tab-community" class="tab-content hidden p-6 max-w-6xl mx-auto space-y-5">
+        <div class="flex items-center justify-between">
+          <div><h1 class="text-2xl font-bold text-white">Community Hub</h1><p class="text-sm text-slate-400 mt-0.5">What's working for Gold tier right now</p></div>
+        </div>
+        <!-- Tier tabs -->
+        <div class="flex gap-2">
+          <button class="px-4 py-2 bg-amber-600 text-white rounded-xl text-xs font-bold">My Tier (Gold)</button>
+          <button class="px-4 py-2 bg-slate-900 border border-slate-700 text-slate-400 rounded-xl text-xs font-medium hover:border-purple-500/50 transition-colors">One Tier Up 👀</button>
+          <button class="px-4 py-2 bg-slate-900 border border-slate-700 text-slate-400 rounded-xl text-xs font-medium">Challenges</button>
+          <button class="px-4 py-2 bg-slate-900 border border-slate-700 text-slate-400 rounded-xl text-xs font-medium">Expert Verified ✓</button>
+        </div>
+        <!-- Strategy Cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-slate-950 border border-amber-500/20 rounded-2xl p-5 hover:border-amber-500/40 transition-colors">
+            <div class="flex items-start justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">🏢</span>
+                <div>
+                  <div class="text-sm font-semibold text-white">S-Corp Election</div>
+                  <div class="text-xs text-slate-400">Tax Strategy · Gold Tier</div>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 text-[10px] font-bold rounded-full border border-emerald-500/20">Expert ✓</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">Switch from LLC to S-Corp when self-employment income exceeds $80k/year. Saves $10k–$25k in SE taxes annually.</p>
+            <div class="flex items-center gap-3 text-[10px] text-slate-500 mb-3">
+              <span>👥 3,241 tried this</span>
+              <span>📈 +41 avg pts</span>
+              <span>⏱ 3–6 months</span>
+              <span class="text-amber-400">Medium ⚡</span>
+            </div>
+            <div class="flex gap-2">
+              <button class="flex-1 py-1.5 bg-amber-600 text-white rounded-lg text-xs font-medium hover:bg-amber-700 transition-colors">Save to Plan</button>
+              <button class="py-1.5 px-3 bg-slate-900 border border-slate-700 text-slate-300 rounded-lg text-xs hover:bg-slate-800 transition-colors">👍 892</button>
+            </div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 hover:border-slate-600 transition-colors">
+            <div class="flex items-start justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">🏠</span>
+                <div>
+                  <div class="text-sm font-semibold text-white">Second Rental Property</div>
+                  <div class="text-xs text-slate-400">Income Pillar · Gold Tier</div>
+                </div>
+              </div>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">Added a second rental using BRRRR method. Cash flow + depreciation offset W-2 income. New passive pillar now covers 30% of expenses.</p>
+            <div class="flex items-center gap-3 text-[10px] text-slate-500 mb-3">
+              <span>👥 1,847 tried this</span>
+              <span>📈 +58 avg pts</span>
+              <span>⏱ 6–12 months</span>
+              <span class="text-red-400">Hard 🔥</span>
+            </div>
+            <div class="flex gap-2">
+              <button class="flex-1 py-1.5 bg-slate-700 text-white rounded-lg text-xs font-medium hover:bg-slate-600 transition-colors">Save to Plan</button>
+              <button class="py-1.5 px-3 bg-slate-900 border border-slate-700 text-slate-300 rounded-lg text-xs hover:bg-slate-800 transition-colors">👍 1.2k</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TAX TAB ──────────────────────────────────────────────── -->
+      <div id="tab-tax" class="tab-content hidden p-6 max-w-6xl mx-auto space-y-5">
+        <h1 class="text-2xl font-bold text-white">Tax Strategy Hub</h1>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 space-y-3">
+            <div class="text-sm font-semibold text-slate-400 uppercase tracking-wider">Tax Vehicles — 2025 Utilization</div>
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
+              <div class="grid grid-cols-4 text-[10px] font-semibold text-slate-500 uppercase px-4 py-2 border-b border-slate-800">
+                <span>Vehicle</span><span>Limit</span><span>Used</span><span>Status</span>
+              </div>
+              <div class="divide-y divide-slate-800/50">
+                <div class="grid grid-cols-4 px-4 py-3 items-center hover:bg-slate-900/50 transition-colors">
+                  <span class="text-sm font-medium text-white">401(k)</span>
+                  <span class="text-xs text-slate-400 privacy-mask">$23,500</span>
+                  <div class="flex items-center gap-2"><div class="flex-1 max-w-16 bg-slate-800 rounded-full h-1.5"><div class="bg-emerald-500 h-1.5 rounded-full" style="width:85%"></div></div><span class="text-[10px] text-slate-400 privacy-mask">85%</span></div>
+                  <span class="text-[10px] text-emerald-400 font-bold">On Track ✓</span>
+                </div>
+                <div class="grid grid-cols-4 px-4 py-3 items-center hover:bg-slate-900/50 transition-colors">
+                  <span class="text-sm font-medium text-white">Roth IRA</span>
+                  <span class="text-xs text-slate-400 privacy-mask">$7,000</span>
+                  <div class="flex items-center gap-2"><div class="flex-1 max-w-16 bg-slate-800 rounded-full h-1.5"><div class="bg-red-500 h-1.5 rounded-full" style="width:0%"></div></div><span class="text-[10px] text-slate-400">0%</span></div>
+                  <span class="text-[10px] text-red-400 font-bold">⚠ Not Started</span>
+                </div>
+                <div class="grid grid-cols-4 px-4 py-3 items-center hover:bg-slate-900/50 transition-colors">
+                  <span class="text-sm font-medium text-white">HSA</span>
+                  <span class="text-xs text-slate-400 privacy-mask">$4,300</span>
+                  <div class="flex items-center gap-2"><div class="flex-1 max-w-16 bg-slate-800 rounded-full h-1.5"><div class="bg-emerald-500 h-1.5 rounded-full" style="width:100%"></div></div><span class="text-[10px] text-emerald-400">Max!</span></div>
+                  <span class="text-[10px] text-emerald-400 font-bold">Maxed 💚</span>
+                </div>
+                <div class="grid grid-cols-4 px-4 py-3 items-center hover:bg-slate-900/50 transition-colors">
+                  <span class="text-sm font-medium text-white">529 Plan</span>
+                  <span class="text-xs text-slate-400">State limit</span>
+                  <div class="flex items-center gap-2"><div class="flex-1 max-w-16 bg-slate-800 rounded-full h-1.5"><div class="bg-amber-500 h-1.5 rounded-full" style="width:40%"></div></div><span class="text-[10px] text-slate-400">40%</span></div>
+                  <span class="text-[10px] text-amber-400 font-bold">Needs Attn</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="bg-amber-500/5 border border-amber-500/20 rounded-2xl p-5">
+            <div class="text-sm font-semibold text-amber-400 mb-3">💡 Tax Efficiency Score</div>
+            <div class="text-4xl font-bold text-white privacy-mask mb-1">47<span class="text-xl text-slate-400">/100</span></div>
+            <div class="text-xs text-slate-400 mb-4">+12 pts available by maxing Roth IRA</div>
+            <div class="space-y-2">
+              <div class="text-xs text-slate-400 font-semibold">Top Actions:</div>
+              <div class="text-xs text-amber-300 flex items-start gap-1.5"><span>→</span> Open & fund Roth IRA ($7,000)</div>
+              <div class="text-xs text-slate-400 flex items-start gap-1.5"><span>→</span> Increase 529 contributions</div>
+              <div class="text-xs text-slate-400 flex items-start gap-1.5"><span>→</span> Consider S-Corp election</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CRYPTO TAB ──────────────────────────────────────────── -->
+      <div id="tab-crypto" class="tab-content hidden p-6 max-w-6xl mx-auto space-y-5">
+        <div class="flex items-center justify-between">
+          <div><h1 class="text-2xl font-bold text-white">Crypto & Digital Assets</h1><p class="text-sm text-slate-400 mt-0.5">Read-only wallet tracking · No private keys ever stored</p></div>
+          <button class="px-4 py-2 bg-purple-600 text-white rounded-xl text-sm font-medium hover:bg-purple-700 transition-colors">+ Add Wallet</button>
+        </div>
+        <div class="grid grid-cols-3 gap-4">
+          <div class="bg-slate-950 border border-purple-500/20 rounded-2xl p-5">
+            <div class="text-xs text-slate-400 mb-1">Total Crypto Value</div>
+            <div class="text-3xl font-bold text-white privacy-mask">$38,420</div>
+            <div class="text-xs text-slate-400 mt-1 privacy-mask">7.9% of net worth</div>
+            <div class="text-xs text-purple-400 mt-2">↑ +12.4% (7d)</div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5">
+            <div class="text-xs text-slate-400 mb-1">Staking Yield (monthly)</div>
+            <div class="text-3xl font-bold text-white privacy-mask">$980</div>
+            <div class="text-xs text-emerald-400 mt-1">Passive pillar 🏛️</div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5">
+            <div class="text-xs text-slate-400 mb-1">Unrealized Gain</div>
+            <div class="text-3xl font-bold text-emerald-400 privacy-mask">+$14,200</div>
+            <div class="text-xs text-slate-400 mt-1">Avg. hold: 18 months</div>
+          </div>
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
+          <div class="px-5 py-3 border-b border-slate-800 flex items-center justify-between">
+            <span class="text-sm font-semibold text-white">Holdings</span>
+            <span class="text-xs text-slate-500 flex items-center gap-1">🔒 Public addresses only · No private keys</span>
+          </div>
+          <div class="divide-y divide-slate-800/50">
+            <div class="flex items-center px-5 py-3 hover:bg-slate-900/50 transition-colors">
+              <div class="w-8 h-8 rounded-full bg-amber-500/20 flex items-center justify-center mr-3 text-base">₿</div>
+              <div class="flex-1"><div class="text-sm font-medium text-white">Bitcoin</div><div class="text-xs text-slate-400 privacy-mask">0.42 BTC · Ledger HW</div></div>
+              <div class="text-right"><div class="text-sm font-medium text-white privacy-mask">$22,100</div><div class="text-xs text-emerald-400">+8.2%</div></div>
+            </div>
+            <div class="flex items-center px-5 py-3 hover:bg-slate-900/50 transition-colors">
+              <div class="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center mr-3 text-base">Ξ</div>
+              <div class="flex-1"><div class="text-sm font-medium text-white">Ethereum</div><div class="text-xs text-slate-400 privacy-mask">4.8 ETH · Staking 4.2%</div></div>
+              <div class="text-right"><div class="text-sm font-medium text-white privacy-mask">$12,480</div><div class="text-xs text-emerald-400">+5.1%</div></div>
+            </div>
+            <div class="flex items-center px-5 py-3 hover:bg-slate-900/50 transition-colors">
+              <div class="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center mr-3 text-xs font-bold text-green-400">SOL</div>
+              <div class="flex-1"><div class="text-sm font-medium text-white">Solana</div><div class="text-xs text-slate-400 privacy-mask">24.5 SOL · Staking 7.1%</div></div>
+              <div class="text-right"><div class="text-sm font-medium text-white privacy-mask">$3,840</div><div class="text-xs text-red-400">-1.3%</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── INVESTMENTS TAB ─────────────────────────────────────── -->
+      <div id="tab-invest" class="tab-content hidden p-6 max-w-6xl mx-auto space-y-5">
+        <div><h1 class="text-2xl font-bold text-white">Investment Intelligence</h1><p class="text-sm text-slate-400 mt-0.5">Top strategies for Gold tier — updated weekly</p></div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="bg-amber-500/5 border border-amber-500/30 rounded-2xl p-5 relative overflow-hidden">
+            <div class="flex items-start justify-between mb-3">
+              <div class="flex items-center gap-2"><span class="w-7 h-7 rounded-full bg-amber-500 text-slate-900 text-xs font-black flex items-center justify-center">#1</span><div><div class="text-sm font-semibold text-white">S-Corp Election</div><div class="text-xs text-amber-400">Tax · Gold Tier</div></div></div>
+              <span class="text-emerald-400 font-bold text-xs privacy-mask">10k–25k saved</span>
+            </div>
+            <div class="flex items-center justify-between mb-3 text-xs">
+              <span class="text-slate-400">Match Score</span>
+              <div class="flex-1 mx-3 bg-slate-800 rounded-full h-1.5"><div class="bg-amber-500 h-1.5 rounded-full" style="width:89%"></div></div>
+              <span class="text-amber-400 font-bold">89%</span>
+            </div>
+            <div class="text-xs text-slate-500 mb-3">3,241 Gold users · avg +41 pts</div>
+            <div class="flex gap-2">
+              <button class="flex-1 py-1.5 bg-amber-600 text-white rounded-lg text-xs font-medium">I Did This</button>
+              <button class="py-1.5 px-3 bg-slate-900 border border-slate-700 text-slate-400 rounded-lg text-xs">Save</button>
+            </div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 hover:border-slate-600 transition-colors">
+            <div class="flex items-start justify-between mb-3">
+              <div class="flex items-center gap-2"><span class="w-7 h-7 rounded-full bg-slate-700 text-white text-xs font-black flex items-center justify-center">#2</span><div><div class="text-sm font-semibold text-white">Multi-Unit Rental</div><div class="text-xs text-slate-400">Real Estate · Gold</div></div></div>
+              <span class="text-emerald-400 font-bold text-xs">12–22% CoC</span>
+            </div>
+            <div class="flex items-center justify-between mb-3 text-xs">
+              <span class="text-slate-400">Match Score</span>
+              <div class="flex-1 mx-3 bg-slate-800 rounded-full h-1.5"><div class="bg-blue-500 h-1.5 rounded-full" style="width:72%"></div></div>
+              <span class="text-blue-400 font-bold">72%</span>
+            </div>
+            <div class="text-xs text-slate-500 mb-3">1,847 Gold users · avg +58 pts</div>
+            <div class="flex gap-2">
+              <button class="flex-1 py-1.5 bg-slate-700 text-white rounded-lg text-xs font-medium">I Did This</button>
+              <button class="py-1.5 px-3 bg-slate-900 border border-slate-700 text-slate-400 rounded-lg text-xs">Save</button>
+            </div>
+          </div>
+          <div class="bg-purple-500/5 border border-purple-500/20 rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-purple-400">🔒 One Tier Up Preview</span>
+              <span class="text-xs text-slate-500">Platinum</span>
+            </div>
+            <div class="opacity-50 space-y-2">
+              <div class="text-sm font-semibold text-white">Irrevocable Trust</div>
+              <div class="text-xs text-slate-400">Remove assets from taxable estate. Dynasty trusts last 100+ years.</div>
+            </div>
+            <div class="mt-3 pt-3 border-t border-purple-500/20 text-xs text-purple-400 font-medium">+66 pts to unlock Platinum →</div>
+          </div>
+        </div>
+        <div class="bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-slate-500 text-center">
+          ⚠️ WealthUp provides financial education, not personalized investment advice. Consult a licensed financial advisor before making investment decisions.
+        </div>
+      </div>
+
+      <!-- ── AVATAR TAB ───────────────────────────────────────────── -->
+      <div id="tab-avatar" class="tab-content hidden p-6 max-w-4xl mx-auto space-y-5">
+        <h1 class="text-2xl font-bold text-white">My Avatar</h1>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Avatar Preview -->
+          <div class="bg-gradient-to-b from-amber-900/20 to-slate-950 border border-amber-500/20 rounded-2xl p-6 flex flex-col items-center">
+            <div class="relative mb-4">
+              <!-- Avatar Base -->
+              <div class="w-32 h-32 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-6xl shadow-2xl shadow-amber-900/50">🧑‍💼</div>
+              <!-- Golden aura -->
+              <div class="absolute inset-0 rounded-full border-4 border-amber-400/40 animate-pulse"></div>
+              <!-- Tier badge -->
+              <div class="absolute -bottom-2 -right-2 w-10 h-10 bg-amber-500 rounded-full flex items-center justify-center text-lg shadow-lg">🥇</div>
+            </div>
+            <div class="text-lg font-bold text-white">WealthBuilder_M</div>
+            <div class="text-xs text-amber-400 font-medium mt-0.5">Gold · Wealth Creator</div>
+            <div class="mt-3 text-xs text-slate-400 italic text-center">"Building generational wealth"</div>
+            <button class="mt-4 w-full py-2 bg-amber-600 text-white rounded-xl text-sm font-medium hover:bg-amber-700 transition-colors">Share Wealth Card</button>
+            <div class="mt-2 text-xs text-slate-500 flex items-center gap-1">⚡ 824 WealthCoins available</div>
+          </div>
+          <!-- Wardrobe -->
+          <div class="lg:col-span-2 bg-slate-950 border border-slate-800 rounded-2xl p-5">
+            <div class="flex gap-2 mb-4">
+              <button class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-medium">Outfits</button>
+              <button class="px-3 py-1.5 bg-slate-900 border border-slate-700 text-slate-400 rounded-lg text-xs">Accessories</button>
+              <button class="px-3 py-1.5 bg-slate-900 border border-slate-700 text-slate-400 rounded-lg text-xs">Backgrounds</button>
+              <button class="px-3 py-1.5 bg-slate-900 border border-slate-700 text-slate-400 rounded-lg text-xs">Effects</button>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div class="bg-amber-500/10 border-2 border-amber-400 rounded-xl p-3 flex flex-col items-center cursor-pointer">
+                <span class="text-3xl mb-1">👔</span>
+                <span class="text-[10px] text-amber-400 font-bold text-center">Wealth Creator Blazer</span>
+                <span class="text-[9px] text-amber-500 mt-0.5">Equipped</span>
+              </div>
+              <div class="bg-slate-900 border border-slate-700 rounded-xl p-3 flex flex-col items-center cursor-pointer hover:border-slate-500 transition-colors">
+                <span class="text-3xl mb-1">🥋</span>
+                <span class="text-[10px] text-slate-300 font-medium text-center">Builder Casual</span>
+                <span class="text-[9px] text-slate-500 mt-0.5">Unlocked</span>
+              </div>
+              <div class="bg-slate-900 border border-slate-700 rounded-xl p-3 flex flex-col items-center cursor-pointer hover:border-slate-500 transition-colors opacity-50">
+                <span class="text-3xl mb-1 grayscale">👑</span>
+                <span class="text-[10px] text-slate-400 font-medium text-center">Diamond Legacy Robe</span>
+                <span class="text-[9px] text-purple-400 mt-0.5">🔒 Score 800+</span>
+              </div>
+              <div class="bg-slate-900 border border-slate-700 rounded-xl p-3 flex flex-col items-center cursor-pointer hover:border-slate-500 transition-colors opacity-50">
+                <span class="text-3xl mb-1 grayscale">🎩</span>
+                <span class="text-[10px] text-slate-400 font-medium text-center">Elite Tuxedo</span>
+                <span class="text-[9px] text-purple-400 mt-0.5">🔒 Platinum Tier</span>
+              </div>
+              <div class="bg-amber-500/5 border border-amber-500/30 rounded-xl p-3 flex flex-col items-center cursor-pointer hover:bg-amber-500/10 transition-colors">
+                <span class="text-3xl mb-1">🤵</span>
+                <span class="text-[10px] text-amber-300 font-medium text-center">Investor Smart</span>
+                <span class="text-[9px] text-amber-500 mt-0.5">⚡ 150 WC</span>
+              </div>
+              <div class="bg-slate-900 border border-dashed border-slate-700 rounded-xl p-3 flex flex-col items-center cursor-pointer">
+                <span class="text-3xl mb-1 opacity-30">✨</span>
+                <span class="text-[10px] text-slate-600 font-medium text-center">Seasonal Drop</span>
+                <span class="text-[9px] text-slate-600 mt-0.5">Apr 15</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- AI COACH BUTTON -->
+<button onclick="toggleCoach()" class="fixed bottom-6 right-6 w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-full shadow-2xl shadow-emerald-900/50 flex items-center justify-center hover:scale-105 transition-transform z-50" title="AI Wealth Coach">
+  <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+</button>
+
+<!-- AI COACH PANEL -->
+<div id="coach-panel" class="fixed bottom-24 right-6 w-80 bg-slate-950 border border-slate-800 rounded-2xl shadow-2xl hidden z-50 flex flex-col" style="max-height:420px;">
+  <div class="flex items-center gap-3 p-4 border-b border-slate-800">
+    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">🤖</div>
+    <div>
+      <div class="text-sm font-semibold text-white">WealthUp AI Coach</div>
+      <div class="text-[10px] text-slate-400">Powered by Claude · Not financial advice</div>
+    </div>
+    <button onclick="toggleCoach()" class="ml-auto text-slate-500 hover:text-white"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+  </div>
+  <div class="flex-1 overflow-y-auto p-4 space-y-3" style="max-height:280px;">
+    <div class="flex items-start gap-2">
+      <div class="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0 text-xs">🤖</div>
+      <div class="bg-slate-900 rounded-xl rounded-tl-none p-3 text-xs text-slate-300 max-w-[85%]">Hey Marcus! Your Wealth Score is 634 — solid Gold tier. Your biggest opportunity right now is opening a Roth IRA. At your income, that's $7,000 of tax-free growth per year. Ready to tackle it?</div>
+    </div>
+  </div>
+  <div class="p-3 border-t border-slate-800 flex gap-2">
+    <input type="text" placeholder="Ask anything about your wealth..." class="flex-1 bg-slate-900 border border-slate-700 text-white text-xs rounded-xl px-3 py-2 outline-none focus:border-emerald-500 transition-colors placeholder-slate-600"/>
+    <button class="px-3 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg></button>
+  </div>
+</div>
+
+<script>
+  let privacyOn = false;
+
+  function showTab(tab) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+    document.querySelectorAll('.nav-item').forEach(el => {
+      el.classList.remove('bg-emerald-600','text-white','shadow','shadow-emerald-900');
+      el.classList.add('text-slate-400');
+    });
+    document.getElementById('tab-' + tab).classList.remove('hidden');
+    const btn = document.getElementById('nav-' + tab);
+    if (btn) { btn.classList.add('bg-emerald-600','text-white','shadow','shadow-emerald-900'); btn.classList.remove('text-slate-400'); }
+    const titles = {score:'Wealth Score',dashboard:'Overview',community:'Community Hub',tax:'Tax Strategy',crypto:'Crypto Assets',invest:'Investment Intelligence',avatar:'My Avatar'};
+    document.getElementById('header-title').textContent = titles[tab] || tab;
+  }
+
+  function togglePrivacy() {
+    privacyOn = !privacyOn;
+    document.querySelectorAll('.privacy-mask').forEach(el => {
+      el.style.filter = privacyOn ? 'blur(6px)' : 'none';
+    });
+    document.getElementById('privacy-btn').style.borderColor = privacyOn ? '#059669' : '';
+    document.getElementById('privacy-btn').style.color = privacyOn ? '#34d399' : '';
+  }
+
+  function toggleCoach() {
+    const panel = document.getElementById('coach-panel');
+    panel.classList.toggle('hidden');
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+name: Security Scan
+
+on:
+  schedule:
+    # Run daily at 2 AM UTC
+    - cron: '0 2 * * *'
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/**'
+      - 'server/**'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:  # Allow manual trigger
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  npm-audit:
+    name: NPM Audit
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run npm audit
+        id: audit
+        continue-on-error: true
+        run: npm audit --json > audit.json 2>&1 || true
+
+      - name: Parse audit results
+        run: |
+          if [ -f audit.json ]; then
+            echo "Audit Report Generated"
+            # Count vulnerabilities
+            critical=$(grep -o '"severity":"critical"' audit.json | wc -l)
+            high=$(grep -o '"severity":"high"' audit.json | wc -l)
+            moderate=$(grep -o '"severity":"moderate"' audit.json | wc -l)
+
+            echo "Critical: $critical"
+            echo "High: $high"
+            echo "Moderate: $moderate"
+
+            if [ "$critical" -gt 0 ] || [ "$high" -gt 0 ]; then
+              echo "⚠️  High or Critical vulnerabilities detected"
+              exit 1
+            fi
+          fi
+
+      - name: Upload audit results
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: npm-audit-report
+          path: audit.json
+
+  sast-scan:
+    name: SAST Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run custom SAST checks
+        continue-on-error: true
+        run: npm run security:scan
+
+      - name: Check for hardcoded secrets
+        continue-on-error: true
+        run: |
+          echo "Scanning for hardcoded secrets..."
+          npm run security:secrets
+
+      - name: Check for XSS vulnerabilities
+        continue-on-error: true
+        run: npm run security:xss
+
+      - name: Check for eval usage
+        continue-on-error: true
+        run: npm run security:eval
+
+      - name: Check for insecure storage
+        continue-on-error: true
+        run: npm run security:storage
+
+      - name: Check for SQL patterns
+        continue-on-error: true
+        run: npm run security:sql
+
+  dependency-analysis:
+    name: Dependency Analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+
+      - name: Analyze outdated dependencies
+        continue-on-error: true
+        run: |
+          echo "=== Outdated Dependencies ==="
+          npm outdated || true
+          echo ""
+          echo "=== Dependency Tree Summary ==="
+          npm ls --depth=0 || true
+
+  type-safety:
+    name: TypeScript Type Safety
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check TypeScript strict mode
+        run: npm run lint
+
+      - name: Verify no implicit any types
+        continue-on-error: true
+        run: |
+          echo "Checking for 'any' types..."
+          grep -rn --include='*.ts' --include='*.tsx' ': any' src/ server/ || echo "No explicit 'any' types found"
+
+  test-coverage:
+    name: Test Coverage Analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests with coverage
+        continue-on-error: true
+        run: npm run test:coverage
+
+      - name: Upload coverage
+        uses: codecov/codecov-action@v3
+        with:
+          fail_ci_if_error: false
+
+  report-summary:
+    name: Security Report Summary
+    runs-on: ubuntu-latest
+    needs: [ npm-audit, sast-scan, dependency-analysis, type-safety, test-coverage ]
+    if: always()
+    steps:
+      - name: Create security report
+        run: |
+          cat > security-report.md << 'EOF'
+          # Security Scan Report
+
+          ## Summary
+          - **Date**: ${{ github.event.head_commit.timestamp }}
+          - **Branch**: ${{ github.ref }}
+          - **Commit**: ${{ github.sha }}
+
+          ## Checks
+
+          ### NPM Audit
+          Status: ${{ needs.npm-audit.result }}
+          - Checks for known vulnerabilities in dependencies
+          - Failure indicates high/critical vulnerabilities
+
+          ### SAST Scan
+          Status: ${{ needs.sast-scan.result }}
+          - Checks for hardcoded secrets
+          - Checks for XSS vulnerabilities
+          - Checks for eval usage
+          - Checks for insecure storage patterns
+          - Checks for SQL injection patterns
+
+          ### Dependency Analysis
+          Status: ${{ needs.dependency-analysis.result }}
+          - Lists outdated dependencies
+          - Shows dependency tree
+
+          ### TypeScript Type Safety
+          Status: ${{ needs.type-safety.result }}
+          - Verifies TypeScript strict mode
+          - Checks for implicit 'any' types
+
+          ### Test Coverage
+          Status: ${{ needs.test-coverage.result }}
+          - Runs full test suite with coverage
+          - Uploads to Codecov
+
+          ## Actions Required
+
+          If any checks failed:
+          1. Review the detailed logs in GitHub Actions
+          2. Address any security findings
+          3. Update dependencies if needed
+          4. Add tests for uncovered code
+
+          ## Next Steps
+          - Review artifact reports if available
+          - Check Codecov dashboard for coverage trends
+          - Address any blocking vulnerabilities immediately
+
+          Generated by WealthUp Security Scan Workflow
+          EOF
+          cat security-report.md
+
+      - name: Upload report
+        uses: actions/upload-artifact@v3
+        with:
+          name: security-report
+          path: security-report.md

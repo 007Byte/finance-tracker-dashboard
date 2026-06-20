@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022"],
+    "outDir": "../dist-server",
+    "rootDir": "..",
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "strict": true,
+    "noImplicitAny": true,
+    "noUnusedLocals": false,
+    "allowJs": false,
+    "declaration": true
+  },
+  "include": ["**/*.ts", "../src/types/**/*.ts"],
+  "exclude": ["../node_modules", "../dist", "../src/**/*.tsx"]
+}

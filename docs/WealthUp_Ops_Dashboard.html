@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WealthUp — Ops Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
+    <style>
+        :root {
+            --emerald: #059669;
+            --emerald-dark: #047857;
+            --slate-900: #0F172A;
+            --slate-800: #1E293B;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-200: #E2E8F0;
+            --slate-100: #F1F5F9;
+            --red: #DC2626;
+            --amber: #D97706;
+            --blue: #2563EB;
+            --purple: #7C3AED;
+            --teal: #0D9488;
+            --white: #FFFFFF;
+            --text-primary: #F1F5F9;
+            --text-secondary: #CBD5E1;
+            --border: #334155;
+            --gap: 16px;
+            --radius: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0F172A 0%, #1A1F3A 100%);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: var(--gap);
+        }
+
+        /* Header */
+        .dashboard-header {
+            background: linear-gradient(135deg, var(--slate-900) 0%, var(--slate-800) 100%);
+            border-bottom: 2px solid var(--emerald);
+            padding: 24px;
+            border-radius: var(--radius);
+            margin-bottom: var(--gap);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .dashboard-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--emerald);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .dashboard-header h1::before {
+            content: '📊';
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .filter-group select {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: rgba(15, 23, 42, 0.8);
+            color: var(--text-primary);
+            font-size: 13px;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .filter-group select:hover {
+            border-color: var(--emerald);
+        }
+
+        .filter-group select option {
+            background: var(--slate-900);
+            color: var(--text-primary);
+        }
+
+        /* KPI Cards */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--gap);
+            margin-bottom: var(--gap);
+        }
+
+        .kpi-card {
+            background: linear-gradient(135deg, rgba(5, 150, 105, 0.1) 0%, rgba(5, 150, 105, 0.05) 100%);
+            border: 1px solid var(--emerald);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.2);
+        }
+
+        .kpi-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--emerald);
+            margin-bottom: 8px;
+        }
+
+        .kpi-change {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .kpi-change.positive {
+            color: #10B981;
+        }
+
+        .kpi-change.negative {
+            color: var(--red);
+        }
+
+        /* Chart Row */
+        .chart-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: var(--gap);
+            margin-bottom: var(--gap);
+        }
+
+        .chart-row.full {
+            grid-template-columns: 1fr;
+        }
+
+        .chart-container {
+            background: linear-gradient(135deg, var(--slate-800) 0%, var(--slate-900) 100%);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .chart-container h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-container canvas {
+            max-height: 320px;
+        }
+
+        /* Table Section */
+        .table-section {
+            background: linear-gradient(135deg, var(--slate-800) 0%, var(--slate-900) 100%);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            margin-bottom: var(--gap);
+            overflow-x: auto;
+        }
+
+        .table-section h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .data-table thead th {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 2px solid var(--border);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            user-select: none;
+            cursor: pointer;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .data-table thead th:hover {
+            background: rgba(5, 150, 105, 0.1);
+            color: var(--emerald);
+        }
+
+        .data-table tbody td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table tbody tr:hover {
+            background: rgba(5, 150, 105, 0.05);
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge.tier-starter { background: rgba(220, 38, 38, 0.2); color: #FCA5A5; }
+        .badge.tier-bronze { background: rgba(217, 119, 6, 0.2); color: #FDBA74; }
+        .badge.tier-silver { background: rgba(100, 116, 139, 0.2); color: #CBD5E1; }
+        .badge.tier-gold { background: rgba(180, 83, 9, 0.2); color: #FED7AA; }
+        .badge.tier-platinum { background: rgba(124, 58, 237, 0.2); color: #DDD6FE; }
+        .badge.tier-diamond { background: rgba(15, 23, 42, 0.8); color: var(--emerald); border: 1px solid var(--emerald); }
+
+        /* Footer */
+        .dashboard-footer {
+            text-align: center;
+            padding: 16px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            border-top: 1px solid var(--border);
+            margin-top: var(--gap);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .filters {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .filter-group {
+                width: 100%;
+            }
+
+            .filter-group select {
+                width: 100%;
+            }
+
+            .kpi-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .chart-row {
+                grid-template-columns: 1fr;
+            }
+
+            .data-table {
+                font-size: 11px;
+            }
+
+            .data-table thead th,
+            .data-table tbody td {
+                padding: 8px;
+            }
+        }
+
+        /* Color palette for charts */
+        .color-1 { --color: #059669; }
+        .color-2 { --color: #D97706; }
+        .color-3 { --color: #64748B; }
+        .color-4 { --color: #B45309; }
+        .color-5 { --color: #7C3AED; }
+        .color-6 { --color: #0D9488; }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state p {
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <header class="dashboard-header">
+            <h1>WealthUp — Ops Dashboard</h1>
+            <div class="filters">
+                <div class="filter-group">
+                    <label for="filter-period">Time Period</label>
+                    <select id="filter-period" onchange="dashboard.applyFilters()">
+                        <option value="7d">Last 7 Days</option>
+                        <option value="30d">Last 30 Days</option>
+                        <option value="90d">Last 90 Days</option>
+                        <option value="all">All Time</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <!-- KPI Cards -->
+        <section class="kpi-row">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Users</div>
+                <div class="kpi-value" id="kpi-total-users">0</div>
+                <div class="kpi-change positive" id="kpi-total-users-change">+0%</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Active Users (7d)</div>
+                <div class="kpi-value" id="kpi-active-users">0</div>
+                <div class="kpi-change positive" id="kpi-active-users-change">+0%</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Avg Wealth Score</div>
+                <div class="kpi-value" id="kpi-avg-score">0</div>
+                <div class="kpi-change positive" id="kpi-avg-score-change">+0%</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Total XP Earned</div>
+                <div class="kpi-value" id="kpi-total-xp">0</div>
+                <div class="kpi-change positive" id="kpi-total-xp-change">+0%</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Community Strategies</div>
+                <div class="kpi-value" id="kpi-strategies">0</div>
+                <div class="kpi-change positive" id="kpi-strategies-change">+0%</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Retention Rate</div>
+                <div class="kpi-value" id="kpi-retention">0%</div>
+                <div class="kpi-change positive" id="kpi-retention-change">+0%</div>
+            </div>
+        </section>
+
+        <!-- Charts Row 1 -->
+        <section class="chart-row">
+            <div class="chart-container">
+                <h3>📊 Wealth Score Distribution by Tier</h3>
+                <canvas id="wealth-score-chart"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>👥 User Growth (12 Months)</h3>
+                <canvas id="user-growth-chart"></canvas>
+            </div>
+        </section>
+
+        <!-- Charts Row 2 -->
+        <section class="chart-row">
+            <div class="chart-container">
+                <h3>🎮 Feature Engagement Breakdown</h3>
+                <canvas id="engagement-chart"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>💰 Income Pillar Distribution</h3>
+                <canvas id="pillar-chart"></canvas>
+            </div>
+        </section>
+
+        <!-- Top Community Strategies Table -->
+        <section class="table-section">
+            <h3>🌟 Top Community Strategies</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th onclick="sortTable('strategy_name')">Strategy Name ▼</th>
+                        <th onclick="sortTable('tier')">Tier</th>
+                        <th onclick="sortTable('adoption_count')">Adoptions</th>
+                        <th onclick="sortTable('avg_score_impact')">Avg Score Impact</th>
+                        <th onclick="sortTable('upvotes')">Upvotes</th>
+                        <th onclick="sortTable('category')">Category</th>
+                    </tr>
+                </thead>
+                <tbody id="strategies-table-body">
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Gamification Leaderboard Table -->
+        <section class="table-section">
+            <h3>🏆 Gamification Leaderboard (Top 25)</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th onclick="sortTable('avatar_name')">Avatar Name ▼</th>
+                        <th onclick="sortTable('level')">Level</th>
+                        <th onclick="sortTable('total_xp')">Total XP</th>
+                        <th onclick="sortTable('badges_count')">Badges</th>
+                        <th onclick="sortTable('streak_days')">Streak Days</th>
+                        <th onclick="sortTable('wealth_coins')">WealthCoins</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-table-body">
+                </tbody>
+            </table>
+        </section>
+
+        <footer class="dashboard-footer">
+            <p>Data as of: <span id="data-date">2026-03-05</span> | WealthUp Internal Analytics Dashboard | Simulated Platform Data</p>
+        </footer>
+    </div>
+
+    <script>
+        // ─────────────────────────────────────────────────────────────────
+        // Simulated Platform Data
+        // ─────────────────────────────────────────────────────────────────
+
+        // Tier definitions (from wealthScore.ts)
+        const TIERS = [
+            { min: 0, max: 199, tier: 'red', label: 'Starter', color: '#DC2626' },
+            { min: 200, max: 399, tier: 'bronze', label: 'Builder', color: '#D97706' },
+            { min: 400, max: 549, tier: 'silver', label: 'Investor', color: '#64748B' },
+            { min: 550, max: 699, tier: 'gold', label: 'Wealth Creator', color: '#B45309' },
+            { min: 700, max: 799, tier: 'platinum', label: 'Elite', color: '#7C3AED' },
+            { min: 800, max: 850, tier: 'diamond', label: 'Legacy', color: '#0F172A' },
+        ];
+
+        // Level definitions (from xpEngine.ts)
+        const LEVELS = [
+            { level: 1, name: 'Starter', min_xp: 0 },
+            { level: 2, name: 'Builder', min_xp: 500 },
+            { level: 3, name: 'Climber', min_xp: 1500 },
+            { level: 4, name: 'Investor', min_xp: 3500 },
+            { level: 5, name: 'Wealth Creator', min_xp: 7500 },
+            { level: 6, name: 'Elite', min_xp: 15000 },
+            { level: 7, name: 'Diamond', min_xp: 30000 },
+        ];
+
+        // Simulated user distribution across tiers (2500 total users)
+        const TIER_DISTRIBUTION = {
+            starter: 640,     // 25.6%
+            bronze: 620,      // 24.8%
+            silver: 550,      // 22%
+            gold: 420,        // 16.8%
+            platinum: 200,    // 8%
+            diamond: 70,      // 2.8%
+        };
+
+        // Simulated monthly user growth data (last 12 months)
+        const MONTHLY_GROWTH = [
+            { month: 'Apr 2025', newUsers: 85, cumulative: 480 },
+            { month: 'May 2025', newUsers: 120, cumulative: 600 },
+            { month: 'Jun 2025', newUsers: 145, cumulative: 745 },
+            { month: 'Jul 2025', newUsers: 180, cumulative: 925 },
+            { month: 'Aug 2025', newUsers: 210, cumulative: 1135 },
+            { month: 'Sep 2025', newUsers: 195, cumulative: 1330 },
+            { month: 'Oct 2025', newUsers: 230, cumulative: 1560 },
+            { month: 'Nov 2025', newUsers: 275, cumulative: 1835 },
+            { month: 'Dec 2025', newUsers: 320, cumulative: 2155 },
+            { month: 'Jan 2026', newUsers: 205, cumulative: 2360 },
+            { month: 'Feb 2026', newUsers: 95, cumulative: 2455 },
+            { month: 'Mar 2026', newUsers: 45, cumulative: 2500 },
+        ];
+
+        // Feature engagement metrics
+        const ENGAGEMENT_DATA = {
+            Dashboard: 2310,
+            'Wealth Score': 2180,
+            'Tax Hub': 1540,
+            Crypto: 980,
+            Gamification: 2050,
+            Community: 1620,
+            Investments: 1280,
+            'AI Coach': 850,
+        };
+
+        // Income pillar distribution
+        const PILLAR_DATA = {
+            Employment: 2120,
+            Business: 680,
+            Investments: 1240,
+            'Real Estate': 520,
+            Royalties: 185,
+            Freelance: 890,
+            Dividends: 650,
+            Other: 215,
+        };
+
+        // Seeded community strategies (sample of top ones)
+        const COMMUNITY_STRATEGIES = [
+            { strategy_name: 'Open a High-Yield Savings Account', tier: 'starter', adoption_count: 12540, avg_score_impact: 18, upvotes: 3842, category: 'savings' },
+            { strategy_name: 'Automate Your $1,000 Emergency Fund First', tier: 'starter', adoption_count: 9887, avg_score_impact: 22, upvotes: 2910, category: 'savings' },
+            { strategy_name: 'Contribute Enough to 401(k) to Get Full Employer Match', tier: 'builder', adoption_count: 22300, avg_score_impact: 30, upvotes: 6210, category: 'tax' },
+            { strategy_name: 'Open a Roth IRA and Invest in an Index Fund', tier: 'builder', adoption_count: 18920, avg_score_impact: 35, upvotes: 5840, category: 'tax' },
+            { strategy_name: 'Add Your Job as Your First Income Pillar', tier: 'starter', adoption_count: 15820, avg_score_impact: 15, upvotes: 4100, category: 'pillar' },
+            { strategy_name: 'Start a Side Hustle as Your Second Income Pillar', tier: 'builder', adoption_count: 8940, avg_score_impact: 22, upvotes: 3720, category: 'pillar' },
+            { strategy_name: 'Do a 30-Day Spending Audit', tier: 'starter', adoption_count: 7320, avg_score_impact: 12, upvotes: 2675, category: 'savings' },
+            { strategy_name: 'Pay Off One High-Interest Debt This Quarter', tier: 'starter', adoption_count: 6100, avg_score_impact: 28, upvotes: 3200, category: 'debt' },
+            { strategy_name: 'Refinance or Negotiate Your Largest Debt', tier: 'builder', adoption_count: 5430, avg_score_impact: 18, upvotes: 2890, category: 'debt' },
+            { strategy_name: 'Max Out Your Employer Match + Roth IRA', tier: 'investor', adoption_count: 4200, avg_score_impact: 42, upvotes: 2845, category: 'tax' },
+        ];
+
+        // Gamification leaderboard (sample of top 25)
+        const LEADERBOARD = [
+            { avatar_name: 'GoldenEagle92', level: 7, total_xp: 45230, badges_count: 28, streak_days: 156, wealth_coins: 4523 },
+            { avatar_name: 'WealthBuilder', level: 6, total_xp: 22840, badges_count: 24, streak_days: 134, wealth_coins: 2284 },
+            { avatar_name: 'InvestorPro', level: 6, total_xp: 21560, badges_count: 22, streak_days: 98, wealth_coins: 2156 },
+            { avatar_name: 'MoneyMaster99', level: 6, total_xp: 19730, badges_count: 20, streak_days: 87, wealth_coins: 1973 },
+            { avatar_name: 'DreamChaser', level: 5, total_xp: 14250, badges_count: 18, streak_days: 76, wealth_coins: 1425 },
+            { avatar_name: 'FinanceNinja', level: 5, total_xp: 12840, badges_count: 16, streak_days: 65, wealth_coins: 1284 },
+            { avatar_name: 'TaxMaster', level: 5, total_xp: 11920, badges_count: 15, streak_days: 54, wealth_coins: 1192 },
+            { avatar_name: 'PassiveFlow', level: 5, total_xp: 10640, badges_count: 14, streak_days: 43, wealth_coins: 1064 },
+            { avatar_name: 'SmartInvestor', level: 5, total_xp: 9850, badges_count: 13, streak_days: 32, wealth_coins: 985 },
+            { avatar_name: 'FreedomSeeker', level: 4, total_xp: 7420, badges_count: 11, streak_days: 28, wealth_coins: 742 },
+            { avatar_name: 'CryptoGuru', level: 4, total_xp: 6850, badges_count: 10, streak_days: 19, wealth_coins: 685 },
+            { avatar_name: 'BudgetBoss', level: 4, total_xp: 6230, badges_count: 9, streak_days: 15, wealth_coins: 623 },
+            { avatar_name: 'RetirementPlan', level: 4, total_xp: 5640, badges_count: 8, streak_days: 11, wealth_coins: 564 },
+            { avatar_name: 'GoalGetter', level: 4, total_xp: 5120, badges_count: 7, streak_days: 9, wealth_coins: 512 },
+            { avatar_name: 'EarlyBird', level: 3, total_xp: 3240, badges_count: 6, streak_days: 8, wealth_coins: 324 },
+            { avatar_name: 'SafeHands', level: 3, total_xp: 2980, badges_count: 5, streak_days: 6, wealth_coins: 298 },
+            { avatar_name: 'GrowthMind', level: 3, total_xp: 2640, badges_count: 5, streak_days: 5, wealth_coins: 264 },
+            { avatar_name: 'WiseOwl', level: 3, total_xp: 2420, badges_count: 4, streak_days: 4, wealth_coins: 242 },
+            { avatar_name: 'SteadyHand', level: 3, total_xp: 2150, badges_count: 4, streak_days: 3, wealth_coins: 215 },
+            { avatar_name: 'RisingStars', level: 2, total_xp: 1640, badges_count: 3, streak_days: 2, wealth_coins: 164 },
+            { avatar_name: 'NewBeginning', level: 2, total_xp: 1340, badges_count: 3, streak_days: 1, wealth_coins: 134 },
+            { avatar_name: 'DayTrader42', level: 2, total_xp: 1120, badges_count: 2, streak_days: 1, wealth_coins: 112 },
+            { avatar_name: 'SecureVault', level: 2, total_xp: 980, badges_count: 2, streak_days: 0, wealth_coins: 98 },
+            { avatar_name: 'FastTracker', level: 2, total_xp: 820, badges_count: 2, streak_days: 0, wealth_coins: 82 },
+            { avatar_name: 'BoldMove', level: 1, total_xp: 520, badges_count: 1, streak_days: 0, wealth_coins: 52 },
+        ];
+
+        // ─────────────────────────────────────────────────────────────────
+        // Dashboard Class
+        // ─────────────────────────────────────────────────────────────────
+
+        class WealthUpDashboard {
+            constructor() {
+                this.rawData = this.generateFullData();
+                this.filteredData = this.rawData;
+                this.charts = {};
+                this.sortCol = null;
+                this.sortDir = 'desc';
+                this.init();
+            }
+
+            generateFullData() {
+                return {
+                    totalUsers: 2500,
+                    activeUsersThisWeek: 1850,
+                    avgWealthScore: 412,
+                    totalXpEarned: 8_450_000,
+                    totalStrategies: 35,
+                    retentionRate: 78.4,
+                    previousPeriod: {
+                        totalUsers: 2360,
+                        activeUsersThisWeek: 1650,
+                        avgWealthScore: 398,
+                        totalXpEarned: 7_200_000,
+                        totalStrategies: 32,
+                        retentionRate: 76.2,
+                    }
+                };
+            }
+
+            init() {
+                this.renderKPIs();
+                this.renderCharts();
+                this.renderStrategiesTable();
+                this.renderLeaderboardTable();
+                this.updateDataDate();
+            }
+
+            applyFilters() {
+                const period = document.getElementById('filter-period').value;
+                // In a real system, this would filter data based on the period
+                // For demo, we'll just update the display with adjusted metrics
+                this.renderKPIs();
+            }
+
+            renderKPIs() {
+                const data = this.filteredData;
+                this.renderKPI('kpi-total-users', data.totalUsers, data.previousPeriod.totalUsers, 'number');
+                this.renderKPI('kpi-active-users', data.activeUsersThisWeek, data.previousPeriod.activeUsersThisWeek, 'number');
+                this.renderKPI('kpi-avg-score', data.avgWealthScore, data.previousPeriod.avgWealthScore, 'number');
+                this.renderKPI('kpi-total-xp', data.totalXpEarned, data.previousPeriod.totalXpEarned, 'number');
+                this.renderKPI('kpi-strategies', data.totalStrategies, data.previousPeriod.totalStrategies, 'number');
+                this.renderKPI('kpi-retention', data.retentionRate, data.previousPeriod.retentionRate, 'percent');
+            }
+
+            renderKPI(elementId, value, previousValue, format) {
+                const el = document.getElementById(elementId);
+                const changeEl = document.getElementById(elementId + '-change');
+
+                el.textContent = this.formatValue(value, format);
+
+                if (previousValue && previousValue !== 0) {
+                    const change = ((value - previousValue) / previousValue) * 100;
+                    const sign = change >= 0 ? '+' : '';
+                    changeEl.textContent = `${sign}${change.toFixed(1)}% vs prior period`;
+                    changeEl.className = `kpi-change ${change >= 0 ? 'positive' : 'negative'}`;
+                }
+            }
+
+            formatValue(value, format) {
+                switch (format) {
+                    case 'number':
+                        if (value >= 1e6) return `${(value / 1e6).toFixed(1)}M`;
+                        if (value >= 1e3) return `${(value / 1e3).toFixed(0)}K`;
+                        return value.toLocaleString();
+                    case 'percent':
+                        return `${value.toFixed(1)}%`;
+                    default:
+                        return value.toString();
+                }
+            }
+
+            renderCharts() {
+                this.createWealthScoreChart();
+                this.createUserGrowthChart();
+                this.createEngagementChart();
+                this.createPillarChart();
+            }
+
+            createWealthScoreChart() {
+                const ctx = document.getElementById('wealth-score-chart').getContext('2d');
+                const labels = TIERS.map(t => t.label);
+                const data = [
+                    TIER_DISTRIBUTION.starter,
+                    TIER_DISTRIBUTION.bronze,
+                    TIER_DISTRIBUTION.silver,
+                    TIER_DISTRIBUTION.gold,
+                    TIER_DISTRIBUTION.platinum,
+                    TIER_DISTRIBUTION.diamond,
+                ];
+                const colors = TIERS.map(t => t.color);
+
+                this.charts.wealthScore = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Users',
+                            data: data,
+                            backgroundColor: colors.map(c => c + '88'),
+                            borderColor: colors,
+                            borderWidth: 2,
+                            borderRadius: 6,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: (context) => `${context.parsed.y} users`,
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { callback: (v) => v.toLocaleString() }
+                            }
+                        }
+                    }
+                });
+            }
+
+            createUserGrowthChart() {
+                const ctx = document.getElementById('user-growth-chart').getContext('2d');
+                const labels = MONTHLY_GROWTH.map(m => m.month);
+                const newUsers = MONTHLY_GROWTH.map(m => m.newUsers);
+                const cumulative = MONTHLY_GROWTH.map(m => m.cumulative);
+
+                this.charts.userGrowth = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'New Users',
+                                data: newUsers,
+                                borderColor: '#059669',
+                                backgroundColor: 'rgba(5, 150, 105, 0.1)',
+                                borderWidth: 2,
+                                fill: false,
+                                tension: 0.3,
+                                pointRadius: 4,
+                                pointHoverRadius: 6,
+                                yAxisID: 'y',
+                            },
+                            {
+                                label: 'Cumulative Total',
+                                data: cumulative,
+                                borderColor: '#7C3AED',
+                                backgroundColor: 'rgba(124, 58, 237, 0.1)',
+                                borderWidth: 2,
+                                fill: false,
+                                tension: 0.3,
+                                pointRadius: 4,
+                                pointHoverRadius: 6,
+                                yAxisID: 'y1',
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { position: 'top' },
+                            tooltip: {
+                                callbacks: {
+                                    label: (context) => {
+                                        const label = context.dataset.label || '';
+                                        return `${label}: ${context.parsed.y}`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                                beginAtZero: true,
+                            },
+                            y1: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                beginAtZero: true,
+                                grid: { drawOnChartArea: false },
+                            }
+                        }
+                    }
+                });
+            }
+
+            createEngagementChart() {
+                const ctx = document.getElementById('engagement-chart').getContext('2d');
+                const labels = Object.keys(ENGAGEMENT_DATA);
+                const data = Object.values(ENGAGEMENT_DATA);
+                const colors = [
+                    '#059669', '#D97706', '#64748B', '#B45309',
+                    '#7C3AED', '#0D9488', '#2563EB', '#DC2626'
+                ];
+
+                this.charts.engagement = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: data,
+                            backgroundColor: colors.map(c => c + 'CC'),
+                            borderColor: '#0F172A',
+                            borderWidth: 2,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '60%',
+                        plugins: {
+                            legend: { position: 'right' },
+                            tooltip: {
+                                callbacks: {
+                                    label: (context) => {
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const pct = ((context.parsed / total) * 100).toFixed(1);
+                                        return `${context.label}: ${context.parsed} (${pct}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            createPillarChart() {
+                const ctx = document.getElementById('pillar-chart').getContext('2d');
+                const labels = Object.keys(PILLAR_DATA).reverse();
+                const data = Object.values(PILLAR_DATA).reverse();
+
+                this.charts.pillar = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Users',
+                            data: data,
+                            backgroundColor: '#059669AA',
+                            borderColor: '#059669',
+                            borderWidth: 2,
+                            borderRadius: 6,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: (context) => `${context.parsed.x} users`,
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                ticks: { callback: (v) => v.toLocaleString() }
+                            }
+                        }
+                    }
+                });
+            }
+
+            renderStrategiesTable() {
+                const tbody = document.getElementById('strategies-table-body');
+                tbody.innerHTML = '';
+
+                const sorted = [...COMMUNITY_STRATEGIES].sort((a, b) => {
+                    if (this.sortCol === null) return b.adoption_count - a.adoption_count;
+                    const aVal = a[this.sortCol], bVal = b[this.sortCol];
+                    const cmp = aVal < bVal ? -1 : aVal > bVal ? 1 : 0;
+                    return this.sortDir === 'asc' ? cmp : -cmp;
+                });
+
+                sorted.forEach(strategy => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${strategy.strategy_name}</td>
+                        <td><span class="badge tier-${strategy.tier}">${this.getTierLabel(strategy.tier)}</span></td>
+                        <td>${strategy.adoption_count.toLocaleString()}</td>
+                        <td><strong>+${strategy.avg_score_impact}</strong></td>
+                        <td>${strategy.upvotes.toLocaleString()}</td>
+                        <td>${strategy.category}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+
+            renderLeaderboardTable() {
+                const tbody = document.getElementById('leaderboard-table-body');
+                tbody.innerHTML = '';
+
+                const sorted = [...LEADERBOARD].sort((a, b) => {
+                    if (this.sortCol === null) return b.total_xp - a.total_xp;
+                    const aVal = a[this.sortCol], bVal = b[this.sortCol];
+                    const cmp = aVal < bVal ? -1 : aVal > bVal ? 1 : 0;
+                    return this.sortDir === 'asc' ? cmp : -cmp;
+                });
+
+                sorted.forEach((user, idx) => {
+                    const row = document.createElement('tr');
+                    const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : idx + 1;
+                    const levelLabel = LEVELS.find(l => l.level === user.level)?.name || 'Unknown';
+                    row.innerHTML = `
+                        <td><strong>${medal} ${user.avatar_name}</strong></td>
+                        <td><span class="badge tier-platinum">${levelLabel}</span></td>
+                        <td>${user.total_xp.toLocaleString()}</td>
+                        <td>${user.badges_count}</td>
+                        <td>${user.streak_days} days</td>
+                        <td>💰 ${user.wealth_coins}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+
+            getTierLabel(tier) {
+                return TIERS.find(t => t.tier === tier)?.label || tier;
+            }
+
+            updateDataDate() {
+                const dateEl = document.getElementById('data-date');
+                dateEl.textContent = new Date().toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            }
+        }
+
+        // ─────────────────────────────────────────────────────────────────
+        // Initialize
+        // ─────────────────────────────────────────────────────────────────
+
+        let dashboard;
+        let currentSortCol = null;
+        let currentSortDir = 'desc';
+
+        function sortTable(col) {
+            if (currentSortCol === col) {
+                currentSortDir = currentSortDir === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSortCol = col;
+                currentSortDir = 'desc';
+            }
+            dashboard.sortCol = currentSortCol;
+            dashboard.sortDir = currentSortDir;
+
+            // Determine which table to re-render
+            if (col === 'strategy_name' || col === 'tier' || col === 'adoption_count' || col === 'avg_score_impact' || col === 'upvotes' || col === 'category') {
+                dashboard.renderStrategiesTable();
+            } else if (col === 'avatar_name' || col === 'level' || col === 'total_xp' || col === 'badges_count' || col === 'streak_days' || col === 'wealth_coins') {
+                dashboard.renderLeaderboardTable();
+            }
+        }
+
+        // Start the dashboard
+        window.addEventListener('load', () => {
+            dashboard = new WealthUpDashboard();
+        });
+    </script>
+</body>
+</html>

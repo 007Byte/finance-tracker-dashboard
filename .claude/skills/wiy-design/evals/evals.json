@@ -1,0 +1,23 @@
+{
+  "skill_name": "wiy-design",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Build a WealthUp Wealth Score card component for the web dashboard. It should show the user's current score (647), the tier (Gold), an SVG arc dial, and their progress to the next tier (Platinum at 700). Include dark mode, a loading skeleton state, and smooth spring animation on the arc fill. Use the WIY design system.",
+      "expected_output": "A React TSX component using the WIY color system (emerald/amber/tier colors), SVG arc dial with tier-colored fill, spring animation via Framer Motion, dark mode with slate-900 background, loading skeleton that matches the dial shape, WCAG-compliant contrast, and no forbidden patterns (no h-screen, no Inter font).",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "I need a gamification progress screen for WealthUp mobile (React Native / Expo). Show: XP progress bar toward next level, current level badge with a flame streak counter (12-day streak), a 3-column badge grid with 6 badges (3 earned, 3 locked), and a daily challenge card with amber accent. Use NativeWind v4 for styling and Reanimated for animations.",
+      "expected_output": "A React Native screen using NativeWind v4 class names, XP bar with emerald fill animated via Reanimated withSpring, streak counter with fire emoji, badge grid with earned/locked states (locked at 40% opacity with lock icon), daily challenge card with amber-500/20 border, all touch targets ≥ 44px, accessibilityRole and accessibilityLabel on interactive elements.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Create an income pillar tracker component for the WealthUp web app. The user has 4 income pillars: Employment ($95k/yr), Rental ($24k/yr), Dividends ($8k/yr), Freelance ($12k/yr). Show horizontal bars for each pillar with appropriate colors, a diversification score, and a sensitivity-framed view (show percentages and labels, not raw dollar amounts by default). Include an empty state for when no pillars exist.",
+      "expected_output": "A React TSX component showing 4 income pillars as horizontal animated bars using Framer Motion, pillar colors mapped from the WIY token system (emerald for employment, blue for investment/dividends, etc.), percentages shown not dollar amounts (sensitivity framing), diversification score summary, proper empty state with a CTA to add first pillar, dark mode support, and no forbidden patterns.",
+      "files": []
+    }
+  ]
+}

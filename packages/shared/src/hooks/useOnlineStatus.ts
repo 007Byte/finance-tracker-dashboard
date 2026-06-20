@@ -1,0 +1,31 @@
+/**
+ * src/hooks/useOnlineStatus.ts
+ * Hook to track browser online/offline state.
+ *
+ * Usage:
+ *   const isOnline = useOnlineStatus();
+ *   if (!isOnline) return <OfflineBanner />;
+ */
+
+import { useState, useEffect } from 'react';
+
+export function useOnlineStatus(): boolean {
+  const [isOnline, setIsOnline] = useState(
+    typeof navigator !== 'undefined' ? navigator.onLine : true,
+  );
+
+  useEffect(() => {
+    const handleOnline  = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  return isOnline;
+}

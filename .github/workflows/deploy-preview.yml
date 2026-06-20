@@ -1,0 +1,123 @@
+name: Deploy Preview
+
+on:
+  pull_request:
+    branches: [ main ]
+    types: [ opened, synchronize, reopened ]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  build:
+    name: Build for Preview
+    runs-on: ubuntu-latest
+    outputs:
+      build-success: ${{ steps.build.outcome }}
+      artifact-name: dist-${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build project
+        id: build
+        run: npm run build
+        env:
+          VITE_CLAUDE_MODEL: claude-sonnet-4-5-20250929
+          VITE_ANTHROPIC_API_KEY: dummy_key_for_build_only
+
+      - name: Create build summary
+        if: steps.build.outcome == 'success'
+        run: |
+          echo "Build Summary:" > build-summary.txt
+          echo "- Size: $(du -sh dist | cut -f1)" >> build-summary.txt
+          echo "- Files: $(find dist -type f | wc -l)" >> build-summary.txt
+          cat build-summary.txt
+
+      - name: Upload build artifact
+        if: steps.build.outcome == 'success'
+        uses: actions/upload-artifact@v3
+        with:
+          name: ${{ jobs.build.outputs.artifact-name }}
+          path: dist/
+          retention-days: 7
+
+  deploy-preview:
+    name: Deploy to Preview Environment
+    runs-on: ubuntu-latest
+    needs: build
+    if: needs.build.outputs.build-success == 'success'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v3
+        with:
+          name: ${{ needs.build.outputs.artifact-name }}
+          path: dist/
+
+      - name: Post preview deployment comment
+        uses: peter-evans/create-or-update-comment@v3
+        with:
+          issue-number: ${{ github.event.pull_request.number }}
+          body: |
+            ## 🚀 Preview Deployment
+
+            ### Build Status
+            ✅ Build successful
+
+            ### Preview Links
+            > **Note:** Preview deployment configuration needed
+            >
+            > To enable preview deployments, configure one of:
+            > - **Vercel**: Connect GitHub repo and enable PR preview deployments
+            > - **Netlify**: Connect GitHub repo and enable branch deployments
+            > - **GitHub Pages**: Enable with GitHub Pages in repo settings
+            > - **Custom Server**: Configure deployment webhook in this workflow
+
+            ### Deployment Checklist
+            - [ ] Configure Vercel/Netlify/GitHub Pages integration
+            - [ ] Add deployment webhook URL
+            - [ ] Test preview deployment with a PR
+            - [ ] Verify environment variables are properly passed
+
+            ### Manual Testing
+            To test locally:
+            ```bash
+            npm run build
+            npm run preview
+            ```
+
+            ---
+            *Preview deployment placeholder — configure your preferred platform above*
+
+  deploy-failure-notification:
+    name: Notify Build Failure
+    runs-on: ubuntu-latest
+    needs: build
+    if: needs.build.outputs.build-success != 'success'
+    steps:
+      - name: Comment on failed build
+        uses: peter-evans/create-or-update-comment@v3
+        with:
+          issue-number: ${{ github.event.pull_request.number }}
+          body: |
+            ## ❌ Build Failed
+
+            The preview build failed. Check the CI logs for details.
+
+            **Troubleshooting:**
+            - Run `npm run lint` locally to catch TypeScript errors
+            - Run `npm run test` to ensure tests pass
+            - Run `npm run build` to verify the build succeeds
+            - Check for missing environment variables or secrets
+
+            [View full CI logs](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})

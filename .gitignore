@@ -1,0 +1,25 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+
+# Environment — NEVER commit secrets
+.env
+.env.local
+.env.production
+.env.*
+!.env.example
+
+# Database files — contain real user data
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Test coverage
+coverage/
+
+# OS files
+Thumbs.db
